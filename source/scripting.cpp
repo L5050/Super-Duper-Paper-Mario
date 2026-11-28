@@ -445,29 +445,29 @@ s32 rpg_populate_pixls(spm::evtmgr::EvtEntry * evtEntry, bool firstRun)
     for (s32 i = 0; i < itemCount; i++)
     {
       spm::mario_pouch::PouchCharOrPixlInfo item = spm::mario_pouch::pouchGetPtr()->pixls[i];
-      usableItems[i].cost = 0;
-      usableItems[i].itemId = item.itemType;
-      usableItems[i].iconId = spm::item_data::itemDataTable[item.itemType].iconId;
-      usableItems[i].page = 0;
+      usablePixls[i].cost = 0;
+      usablePixls[i].itemId = item.itemType;
+      usablePixls[i].iconId = spm::item_data::itemDataTable[item.itemType].iconId;
+      usablePixls[i].page = 0;
       switch (item.itemType)
       {
       case spm::item_data::ITEM_ID_FAIRY_THROW:
-        usableItems[i].cost = 1;
+        usablePixls[i].cost = 1;
         break;
       case spm::item_data::ITEM_ID_FAIRY_BAKUDAN:
-        usableItems[i].cost = 2;
+        usablePixls[i].cost = 2;
         break;
       case spm::item_data::ITEM_ID_FAIRY_SLIT:
-        usableItems[i].cost = 1;
+        usablePixls[i].cost = 1;
         break;
       
       default:
-        usableItems[i].cost = 0;
+        usablePixls[i].cost = 0;
         break;
       }
     }
     
-    spm::evtmgr_cmd::evtSetValue(evtEntry, args[0], (s32)&usableItems[0]);
+    spm::evtmgr_cmd::evtSetValue(evtEntry, args[0], (s32)&usablePixls[0]);
     spm::evtmgr_cmd::evtSetValue(evtEntry, args[1], itemCount);
     return 2;
 }
