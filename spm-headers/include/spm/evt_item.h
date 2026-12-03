@@ -7,7 +7,8 @@ CPP_WRAPPER(spm::evt_item)
 
 EVT_DECLARE_USER_FUNC(evt_item_event_free_work, 0)
 
-EVT_UNKNOWN_USER_FUNC(evt_item_entry)
+// evt_item_entry(char *name, s32 itemId, s32 fuckingUnusedThanksIntsys, f32 x, f32 y, f32 z, s32 behaviour, void *pickupScript, EvtVar switchNumber, EvtEntry * ret)
+EVT_DECLARE_USER_FUNC(evt_item_entry, 9)
 UNKNOWN_FUNCTION(func_800ecd70)
 
 // evt_item_get_position(const char* name, f32 x, f32 y, f32 z)
@@ -26,7 +27,7 @@ EVT_DECLARE_USER_FUNC(evt_item_wait_collected, 1)
 
 EVT_UNKNOWN_USER_FUNC(evt_item_spawn_thunder)
 UNKNOWN_FUNCTION(func_800ed188)
-UNKNOWN_FUNCTION(func_800ed1dc)
+EVT_UNKNOWN_USER_FUNC(evt_item_arc_to)
 UNKNOWN_FUNCTION(func_800ed468)
 UNKNOWN_FUNCTION(func_800ed66c)
 
