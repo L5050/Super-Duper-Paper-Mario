@@ -6,7 +6,7 @@
 [subrepo]
 	remote = https://github.com/L5050/spm-headers.git
 	branch = master
-	commit = ef4adf4d42ea5182bf17f21055d68a61a460d191
-	parent = 3216d38e473b0711eba69890599527665e7cc1e5
+	commit = 1a6599e1f8659b3dc4b763866e0e407616e909f4
+	parent = d4013db6655009313453c0337c8d80a8af639e78
 	method = merge
 	cmdver = 0.4.9
