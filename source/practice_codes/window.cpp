@@ -6,6 +6,7 @@
 #include <spm/homebuttondrv.h>
 #include <spm/msgdrv.h>
 #include <spm/windowdrv.h>
+#include <wii/gx.h>
 #include <msl/math.h>
 #include <wii/mtx.h>
 #include <wii/gx.h>
@@ -152,7 +153,7 @@ void Window::drawBox(u16 GXTexMapID, const wii::gx::GXColor * colour, f32 x, f32
     // is used in GX2 to create an equivalent
     wii::mtx::Mtx34 mtx;
     wii::mtx::PSMTXIdentity(mtx);
-    spm::windowdrv::windowDispGX2_Waku_col(mtx, GXTexMapID, colour, x, y, width, height,
+    spm::windowdrv::windowDispGX2_Waku_col(mtx, GXTexMapID, *colour, x, y, width, height,
                                            curve);
 }
 
@@ -163,7 +164,7 @@ void Window::setupGX(s32 zMode)
     wii::gx::GXSetZCompLoc(true); // compare z before texture
     wii::gx::GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0); // set alpha test to always pass
     wii::gx::GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_OR); // write output directly to EFB
-    wii::gx::GXSetZMode(true, zMode, true); // always pass z test
+    wii::gx::GXSetZMode(true, (GXCompare) zMode, true); // always pass z test
     wii::gx::GXSetFog(GX_FOG_NONE, colours::white, 0.0f, 0.0f, 0.0f, 0.0f); // disable fog
 
     // Set verex input format
@@ -177,9 +178,9 @@ void Window::setupGX(s32 zMode)
     wii::gx::GXSetNumChans(1); // enable 1 colour channel
     wii::gx::GXSetNumTexGens(0); // disable tex coord generation
     wii::gx::GXSetNumTevStages(1); // only 1 TEV stage
-    wii::gx::GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORDNULL, GX_TEXMAP_NULL, GX_COLOR0A0); // disable textures in TEV
+    wii::gx::GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0); // disable textures in TEV
         // set colour to only come from the vertices
-    wii::gx::GXSetChanCtrl(GX_COLOR0A0, false, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHTNULL, GX_DF_NONE, GX_AF_NONE); 
+    wii::gx::GXSetChanCtrl(GX_COLOR0A0, false, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE); 
     wii::gx::GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR); // set TEV to pass the colour directly
 
     // Setup view matrix
@@ -201,14 +202,14 @@ void Window::drawBoxGX(const wii::gx::GXColor * colour, f32 x, f32 y, f32 width,
     u32 _colour = *reinterpret_cast<const u32 *>(colour);
     wii::gx::GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     {
-        ogc::GX::GX_Position3f32(left, top, z);
-        ogc::GX::GX_Color1u32(_colour);
-        ogc::GX::GX_Position3f32(right, top, z);
-        ogc::GX::GX_Color1u32(_colour);
-        ogc::GX::GX_Position3f32(right, bottom, z);
-        ogc::GX::GX_Color1u32(_colour);
-        ogc::GX::GX_Position3f32(left, bottom, z);
-        ogc::GX::GX_Color1u32(_colour);
+        wii::gx::GXPosition3f32(left, top, z);
+        wii::gx::GXColor1u32(_colour);
+        wii::gx::GXPosition3f32(right, top, z);
+        wii::gx::GXColor1u32(_colour);
+        wii::gx::GXPosition3f32(right, bottom, z);
+        wii::gx::GXColor1u32(_colour);
+        wii::gx::GXPosition3f32(left, bottom, z);
+        wii::gx::GXColor1u32(_colour);
     }
     wii::gx::GXEnd();
 }
@@ -232,28 +233,28 @@ void Window::drawLineCuboidGX(const wii::gx::GXColor * colour, f32 top, f32 bott
         */
 
         // 1
-        ogc::GX::GX_Position3f32(left, top, front);
-        ogc::GX::GX_Color1u32(_colour);
+        wii::gx::GXPosition3f32(left, top, front);
+        wii::gx::GXColor1u32(_colour);
 
         // 2
-        ogc::GX::GX_Position3f32(right, top, front);
-        ogc::GX::GX_Color1u32(_colour);
+        wii::gx::GXPosition3f32(right, top, front);
+        wii::gx::GXColor1u32(_colour);
 
         // 3
-        ogc::GX::GX_Position3f32(right, bottom, front);
-        ogc::GX::GX_Color1u32(_colour);
+        wii::gx::GXPosition3f32(right, bottom, front);
+        wii::gx::GXColor1u32(_colour);
 
         // 4
-        ogc::GX::GX_Position3f32(left, bottom, front);
-        ogc::GX::GX_Color1u32(_colour);
+        wii::gx::GXPosition3f32(left, bottom, front);
+        wii::gx::GXColor1u32(_colour);
 
         // 5 (1)
-        ogc::GX::GX_Position3f32(left, top, front);
-        ogc::GX::GX_Color1u32(_colour);
+        wii::gx::GXPosition3f32(left, top, front);
+        wii::gx::GXColor1u32(_colour);
 
         // 6
-        ogc::GX::GX_Position3f32(left, top, back);
-        ogc::GX::GX_Color1u32(_colour);
+        wii::gx::GXPosition3f32(left, top, back);
+        wii::gx::GXColor1u32(_colour);
     }
     wii::gx::GXEnd();
 
@@ -268,28 +269,28 @@ void Window::drawLineCuboidGX(const wii::gx::GXColor * colour, f32 top, f32 bott
         */
 
         // 1
-        ogc::GX::GX_Position3f32(right, top, back);
-        ogc::GX::GX_Color1u32(_colour);
+        wii::gx::GXPosition3f32(right, top, back);
+        wii::gx::GXColor1u32(_colour);
 
         // 2
-        ogc::GX::GX_Position3f32(left, top, back);
-        ogc::GX::GX_Color1u32(_colour);
+        wii::gx::GXPosition3f32(left, top, back);
+        wii::gx::GXColor1u32(_colour);
 
         // 3
-        ogc::GX::GX_Position3f32(left, bottom, back);
-        ogc::GX::GX_Color1u32(_colour);
+        wii::gx::GXPosition3f32(left, bottom, back);
+        wii::gx::GXColor1u32(_colour);
 
         // 4
-        ogc::GX::GX_Position3f32(right, bottom, back);
-        ogc::GX::GX_Color1u32(_colour);
+        wii::gx::GXPosition3f32(right, bottom, back);
+        wii::gx::GXColor1u32(_colour);
 
         // 5 (1)
-        ogc::GX::GX_Position3f32(right, top, back);
-        ogc::GX::GX_Color1u32(_colour);
+        wii::gx::GXPosition3f32(right, top, back);
+        wii::gx::GXColor1u32(_colour);
 
         // 6
-        ogc::GX::GX_Position3f32(right, top, front);
-        ogc::GX::GX_Color1u32(_colour);
+        wii::gx::GXPosition3f32(right, top, front);
+        wii::gx::GXColor1u32(_colour);
     }
     wii::gx::GXEnd();
 
@@ -303,20 +304,20 @@ void Window::drawLineCuboidGX(const wii::gx::GXColor * colour, f32 top, f32 bott
         */
 
         // 1
-        ogc::GX::GX_Position3f32(left, bottom, front);
-        ogc::GX::GX_Color1u32(_colour);
+        wii::gx::GXPosition3f32(left, bottom, front);
+        wii::gx::GXColor1u32(_colour);
 
         // 2
-        ogc::GX::GX_Position3f32(left, bottom, back);
-        ogc::GX::GX_Color1u32(_colour);
+        wii::gx::GXPosition3f32(left, bottom, back);
+        wii::gx::GXColor1u32(_colour);
 
         // 3
-        ogc::GX::GX_Position3f32(right, bottom, front);
-        ogc::GX::GX_Color1u32(_colour);
+        wii::gx::GXPosition3f32(right, bottom, front);
+        wii::gx::GXColor1u32(_colour);
 
         // 4
-        ogc::GX::GX_Position3f32(right, bottom, back);
-        ogc::GX::GX_Color1u32(_colour);
+        wii::gx::GXPosition3f32(right, bottom, back);
+        wii::gx::GXColor1u32(_colour);
     }
     wii::gx::GXEnd();
 }
@@ -346,11 +347,11 @@ void Window::circleGX(const wii::gx::GXColor * colour, f32 x, f32 y, f32 z, f32 
     {
         f32 _x = msl::math::cos(a) * radius;
         f32 _z = msl::math::sin(a) * radius;
-        ogc::GX::GX_Position3f32(x + _x, y, z + _z);
-        ogc::GX::GX_Color1u32(_colour);
+        wii::gx::GXPosition3f32(x + _x, y, z + _z);
+        wii::gx::GXColor1u32(_colour);
     }
-    ogc::GX::GX_Position3f32(x + radius, y, z);
-    ogc::GX::GX_Color1u32(_colour);
+    wii::gx::GXPosition3f32(x + radius, y, z);
+    wii::gx::GXColor1u32(_colour);
     wii::gx::GXEnd();
 }
 
@@ -366,10 +367,10 @@ void Window::cylinderBarsGX(const wii::gx::GXColor * colour, f32 x, f32 y, f32 z
     {
         f32 _x = msl::math::cos(a) * radius;
         f32 _z = msl::math::sin(a) * radius;
-        ogc::GX::GX_Position3f32(x + _x, y, z + _z);
-        ogc::GX::GX_Color1u32(_colour);
-        ogc::GX::GX_Position3f32(x + _x, y + height, z + _z);
-        ogc::GX::GX_Color1u32(_colour);
+        wii::gx::GXPosition3f32(x + _x, y, z + _z);
+        wii::gx::GXColor1u32(_colour);
+        wii::gx::GXPosition3f32(x + _x, y + height, z + _z);
+        wii::gx::GXColor1u32(_colour);
     }
     wii::gx::GXEnd();
 }
@@ -393,7 +394,7 @@ void Window::drawTexture(wii::tpl::TPLHeader * tpl, u32 texId, f32 x, f32 y, f32
     wii::mtx::PSMTXScale(mtx, scale, scale, scale);
     wii::mtx::PSMTXTransApply(mtx, mtx, x + ((width / 2.0f) * scale), y - ((height / 2.0f) * scale), 0.0f);
 
-    spm::gxsub::gxsubDrawTextureMtx(texId, mtx, colour);
+    spm::gxsub::gxsubDrawTextureMtx(texId, mtx, *colour);
 }
 
 void Window::windowDisp(s32 camId, void * param)

@@ -152,7 +152,7 @@ bool HPWindow::npcDoorCheck(const char * name)
     spm::evt_door::DoorDesc * door = spm::evt_door::evtDoorGetActiveDoorDesc();
 
     // Never display while a door is open
-    if (spm::evt_door::evt_door_wp->flags & EVT_DOOR_FLAG_DOOR_OPEN)
+    if (spm::evt_door::evtDoorWp->flags & EVT_DOOR_FLAG_DOOR_OPEN)
         return false;
 
     // Always display if not in a room

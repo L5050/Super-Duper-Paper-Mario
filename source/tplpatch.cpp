@@ -158,9 +158,9 @@ namespace mod::tplpatch {
             idx = id % palette->imageCount;
         wii::tpl::ImageHeader * img = imgTbl[idx].image;
         SPM_ASSERT(img != nullptr, "Attempted to pull an invalid image at index %d (imgTbl = %p)", idx, imgTbl);
-        wii::gx::GXInitTexObj(dest, img->data, img->width, img->height, img->format, img->wrapS, img->wrapT, (((u32)img->maxLOD - (u32)img->minLOD) | ((u32)img->minLOD - (u32)img->maxLOD)) >> 0x1f);
+        wii::gx::GXInitTexObj(dest, img->data, img->width, img->height, (wii::gx::GXTexFmt)img->format, (wii::gx::GXTexWrapMode)img->wrapS, (wii::gx::GXTexWrapMode)img->wrapT, (((u32)img->maxLOD - (u32)img->minLOD) | ((u32)img->minLOD - (u32)img->maxLOD)) >> 0x1f);
         img = imgTbl[idx].image;
-        wii::gx::GXInitTexObjLOD(img->minLOD, img->maxLOD, img->LODBias, dest, img->minFilter, img->magFilter, 0, (u32)img->edgeLODEnable, 0);
+        wii::gx::GXInitTexObjLOD(dest, (wii::gx::GXTexFilter)img->minFilter, (wii::gx::GXTexFilter)img->magFilter, img->minLOD, img->maxLOD, img->LODBias, 0, (u32)img->edgeLODEnable, wii::gx::GXAnisotropy::GX_ANISO_1);
         return;
     }
 

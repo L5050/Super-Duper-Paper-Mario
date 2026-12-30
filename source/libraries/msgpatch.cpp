@@ -216,7 +216,7 @@ namespace mod::msgpatch
         u32 n = 0;
         s32 i = 0;
         s32 idk = 0;
-        msgdrv::MsgWork *wp = msgdrv::msgWork;
+        msgdrv::MsgWork *wp = msgdrv::msgw;
         do
         {
             memory::SmartAllocation *msgs = wp->files[0].messages;

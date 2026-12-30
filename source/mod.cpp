@@ -35,6 +35,7 @@
 #include <spm/hitdrv.h>
 #include <spm/eff/eff_nice.h>
 #include <spm/eff/eff_spm_hit.h>
+#include <spm/eff/eff_damage_star.h>
 #include <spm/framedrv.h>
 #include <spm/offscreendrv.h>
 #include <spm/evt/evt_offscreen.h>
@@ -120,7 +121,7 @@ extern "C" {
     const char * msg = buffer;
     spm::fontmgr::FontDrawStart();
     spm::fontmgr::FontDrawEdge();
-    spm::fontmgr::FontDrawColor( & white);
+    spm::fontmgr::FontDrawColor(white);
     spm::fontmgr::FontDrawScale(scale);
     spm::fontmgr::FontDrawNoiseOff();
     spm::fontmgr::FontDrawRainbowColorOff();
@@ -144,7 +145,7 @@ extern "C" {
     const char * msg = buffer;
     spm::fontmgr::FontDrawStart();
     spm::fontmgr::FontDrawEdge();
-    spm::fontmgr::FontDrawColor( & white);
+    spm::fontmgr::FontDrawColor(white);
     spm::fontmgr::FontDrawScale(scale);
     spm::fontmgr::FontDrawNoiseOff();
     spm::fontmgr::FontDrawRainbowColorOff();
@@ -174,20 +175,6 @@ extern "C" {
   char * returnCharacterTechnique() {
     return characterStrings[spm::mario::marioGetPtr()->character];
   }
-
-  void setNewFloat();
-  asm
-  (
-    "floatValue:\n"
-    ".float 299\n"
-
-    ".global setNewFloat\n"
-    "setNewFloat:\n"
-        "lis 3, floatValue@ha\n"
-        "ori 3, 3, floatValue@l\n"
-        "lfs 1, 0x0000 (3)\n"
-        "blr\n"
-  );
 
   const char *msgSearchPatch(const char *msgName, spm::evtmgr::EvtEntry *evtEntry)
   {
@@ -236,14 +223,6 @@ extern "C" {
 
     return 1;
   }
-
-  void msgSearchPatch_1();
-  asm(
-      ".global msgSearchPatch_1\n"
-      "msgSearchPatch_1:\n"
-      "mr 4, 30\n"
-      "b msgSearchPatch\n"
-  );
 }
 
 namespace mod {
@@ -286,7 +265,7 @@ namespace mod {
     const char * msg = "Super Duper Paper Mario";
     spm::fontmgr::FontDrawStart();
     spm::fontmgr::FontDrawEdge();
-    spm::fontmgr::FontDrawColor( & green);
+    spm::fontmgr::FontDrawColor(green);
     spm::fontmgr::FontDrawScale(scale);
     spm::fontmgr::FontDrawNoiseOff();
     spm::fontmgr::FontDrawRainbowColorOff();
@@ -2381,7 +2360,7 @@ s32 evt_item_entry_autoname(spm::evtmgr::EvtEntry *evtEntry, bool firstRun)
     f32 y = spm::evtmgr_cmd::evtGetFloat(evtEntry, args[1]);
     f32 z = spm::evtmgr_cmd::evtGetFloat(evtEntry, args[2]);
     s32 damage = spm::evtmgr_cmd::evtGetValue(evtEntry, args[3]);
-    spm::effdrv::damageEffect(x, y, z, 0, damage);
+    spm::eff_damage_star::effDamageStarEntry(x, y, z, 0, damage);
     return 2;
   }
 

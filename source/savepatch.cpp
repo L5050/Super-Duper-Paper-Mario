@@ -450,7 +450,7 @@ namespace mod::savepatch {
     void main(const char * name) {
         msl::string::memset(savepatch_wp, 0, sizeof(SavepatchWork));
         savepatch_wp->saveName = name;
-        loadMainReal = patch::hookFunction(seq_load_sub_loadMain, seq_load_sub_chg_saves);
+        loadMainReal = patch::hookFunction(loadMain, seq_load_sub_chg_saves);
 
         // Read refs to custom saves instead of wiimarioXX saves
         writeBranchLink(nandWriteBannerLoadAllSavesMain, 0x42C, get_savefile_num);
@@ -475,9 +475,9 @@ namespace mod::savepatch {
         #endif
 
         // "save file X" messages recognize files 5-16
-        writeBranchLink(seq_load_sub_loadMain, 0x89C, write_file_num_to_load_msg);
-        writeBranchLink(seq_load_sub_loadMain, 0xBA8, write_file_num_to_erase_msg);
-        writeBranchLink(seq_load_sub_loadMain, 0x109C, write_file_num_to_copy_msg);
+        writeBranchLink(loadMain, 0x89C, write_file_num_to_load_msg);
+        writeBranchLink(loadMain, 0xBA8, write_file_num_to_erase_msg);
+        writeBranchLink(loadMain, 0x109C, write_file_num_to_copy_msg);
         // cont. I really don't want to make evtpatch a dependency, so we're gonna do some fuckass evt patches like thiiiiis
         writeWord(delete_save_confirm_evt, 0x3C, LW(13));
         writeWord(delete_save_confirm_evt, 0xCC, LW(13));
@@ -486,8 +486,8 @@ namespace mod::savepatch {
         writeWord(copy_save_confirm_evt, 0x124, LW(14));
 
         // Implement new control scheme
-        writeBranchLink(seq_load_sub_loadMain, 0x3E4, loadMainCtrlNew); // Replace first instruction of block with bl to new ctrl
-        writeWord(seq_load_sub_loadMain, 0x3E8, B(0xD20));              // Jump to end of function (as if fade hasn't finished)
+        writeBranchLink(loadMain, 0x3E4, loadMainCtrlNew); // Replace first instruction of block with bl to new ctrl
+        writeWord(loadMain, 0x3E8, B(0xD20));              // Jump to end of function (as if fade hasn't finished)
 
         // Replace button def references with new array
         writeBranchLink(windowRenderMain, 0xC4, getBtn);

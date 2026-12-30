@@ -60,11 +60,11 @@ namespace mod {
   // Patch agb async, maybe this does something
   const char *customModels[] = {"MOBJ_w_sui", "MOBJ_L_sui", "MOBJ_S_sui", "MOBJ_waza_block",
                                 "terminator"};
-  u32 (*animGroupBaseAsyncReal)(const char *animPoseName, s32 param_2, void *readDoneCb);
+  u32 (*animGroupBaseAsyncReal)(const char *animPoseName, s32 param_2, spm::filemgr::FilemgrCallback *readDoneCb);
   static void agbAsyncPatch()
   {
     animGroupBaseAsyncReal = patch::hookFunction(spm::animdrv::animGroupBaseAsync,
-                                                 [](const char *animPoseName, s32 param_2, void *readDoneCb)
+                                                 [](const char *animPoseName, s32 param_2, spm::filemgr::FilemgrCallback *readDoneCb)
                                                  {
                                                    // Patch functions that rely on ag2tg to fileAsyncf custom textures
                                                    bool patch = false;
@@ -310,8 +310,8 @@ s32 evt_mobj_sui_new(evtmgr::EvtEntry *evtEntry, bool isFirstCall)
   {
         mobjdrv::MobjEntry * entry = mobjdrv::mobjNameToPtr("sleepyStomp");
         animdrv::AnimPose *pose = animdrv::animPoseGetAnimPosePtr(entry->animPoseId);
-        animdrv::AnimGroup *grp = &animdrv::animdrv_wp->animGroups[pose->animGroupId];
-        animdrv::TextureGroup *tex = animdrv::animdrv_wp->textureGroups + grp->textureGroupId;
+        animdrv::AnimGroup *grp = &animdrv::animWp->animGroups[pose->animGroupId];
+        animdrv::TextureGroup *tex = animdrv::animWp->textureGroups + grp->textureGroupId;
         tplpatch::TextureWork texWrk = {
             0,
             2,

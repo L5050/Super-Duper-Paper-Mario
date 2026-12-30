@@ -10,7 +10,7 @@ namespace mod::acpatch {
 
 #define ACPATCH_DEF_MAX 25
 
-    extern AcDef * acDefs;
+    extern AcDef * newAcDefs;
 
     void acpatchInit();
 }
