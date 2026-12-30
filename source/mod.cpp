@@ -1719,17 +1719,6 @@ bool IsNpcActive(s32 index) {
     return;
   }
 
-  static void deleteUnderchompTextures() {
-    writeWord( & spm::an2_08::rpg_screen_draw, 0x204, 0x38600000);
-    writeWord( & spm::an2_08::rpg_screen_draw, 0x208, 0x60000000);
-    writeWord( & spm::an2_08::rpg_screen_draw, 0x20C, 0x60000000);
-    writeWord( & spm::an2_08::rpg_screen_draw, 0x210, 0x60000000);
-    writeWord( & spm::an2_08::rpg_screen_draw, 0x2AC, 0x60000000);
-    writeWord( & spm::an2_08::rpg_screen_draw, 0x2C0, 0x60000000);
-    writeWord( & spm::an2_08::rpg_screen_draw, 0x2D0, 0x60000000);
-    writeWord( & spm::an2_08::rpg_screen_draw, 0x310, 0x60000000);
-  }
-
   static void guardLogic(){
     u32 pressed = spm::wpadmgr::wpadGetButtonsPressed(0);
     if (pressed & 0x400) {
@@ -1912,7 +1901,6 @@ void new_C_MTXPerspective(wii::mtx::Mtx44 dest, f32 fovY, f32 aspect, f32 near, 
     
     writeWord( & spm::an2_08::evt_rpg_npctribe_handle, 0x2BC, 0x60000000);
     writeWord(& spm::mario::marioCalcDamageToEnemy, 0x16C, 0x57FF003E);
-    //deleteUnderchompTextures();
     turnBasedCombatOverrideInit();
   }
 

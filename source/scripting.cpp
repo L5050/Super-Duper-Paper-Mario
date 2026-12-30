@@ -233,36 +233,6 @@ const char * tutorial = "<dq>\n"
     return 2;
   }
 
-  s32 animPoseSetMaterialEvtColorWrapper(spm::evtmgr::EvtEntry *evtEntry, bool firstRun)
-  {
-    spm::evtmgr::EvtVar *args = (spm::evtmgr::EvtVar *)evtEntry->pCurData;
-    spm::mario::MarioWork *mario = spm::mario::marioGetPtr();
-    s32 r = spm::evtmgr_cmd::evtGetValue(evtEntry, args[0]);
-    s32 g = spm::evtmgr_cmd::evtGetValue(evtEntry, args[1]);
-    s32 b = spm::evtmgr_cmd::evtGetValue(evtEntry, args[2]);
-    s32 a = spm::evtmgr_cmd::evtGetValue(evtEntry, args[3]);
-    bool toggle = spm::evtmgr_cmd::evtGetValue(evtEntry, args[4]);
-    wii::gx::GXColor newMarioColor = {r, g, b, a};
-
-    for (s32 i = 0; i < 8; ++i)
-    {
-      if (mario->animPoseIds[i] != -1)
-      {
-        spm::animdrv::animPoseSetMaterialEvtColor(mario->animPoseIds[i], newMarioColor);
-        if (toggle)
-        {
-        spm::animdrv::animPoseSetFlagF4On(mario->animPoseIds[i], 100000);
-        spm::animdrv::animPoseSetMaterialFlagOn(mario->animPoseIds[i], 0x2000);
-        } else {
-        spm::animdrv::animPoseSetFlagF4Off(mario->animPoseIds[i], 100000);
-        spm::animdrv::animPoseSetMaterialFlagOff(mario->animPoseIds[i], 0x2000);
-        }
-
-      }
-    }
-    return 2;
-  }
-
   s32 get_pre_battle_cutscene(spm::evtmgr::EvtEntry *evtEntry, bool firstRun)
   {
     spm::evtmgr::EvtVar *args = (spm::evtmgr::EvtVar *)evtEntry->pCurData;
@@ -448,7 +418,6 @@ s32 rpg_populate_pixls(spm::evtmgr::EvtEntry * evtEntry, bool firstRun)
       usablePixls[i].cost = 0;
       usablePixls[i].itemId = item.itemType;
       usablePixls[i].iconId = spm::item_data::itemDataTable[item.itemType].iconId;
-      usablePixls[i].page = 0;
       switch (item.itemType)
       {
       case spm::item_data::ITEM_ID_FAIRY_THROW:
@@ -483,7 +452,6 @@ s32 rpg_populate_items(spm::evtmgr::EvtEntry * evtEntry, bool firstRun)
       usableItems[i].cost = spm::item_data::itemDataTable[item].buyPrice;
       usableItems[i].itemId = item;
       usableItems[i].iconId = spm::item_data::itemDataTable[item].iconId;
-      usableItems[i].page = 0;
     }
     
     spm::evtmgr_cmd::evtSetValue(evtEntry, args[0], (s32)&usableItems[0]);
@@ -525,7 +493,7 @@ s32 flower_effect(spm::evtmgr::EvtEntry * evtEntry, bool firstRun)
 {
     spm::evtmgr::EvtVar * args = (spm::evtmgr::EvtVar *)evtEntry->pCurData;
     spm::effdrv::EffEntry * eff = spm::item_exe::effItemExeEntry(spm::evtmgr_cmd::evtGetValue(evtEntry, args[0]));
-    /*
+    
     const char * name = (const char *)spm::evtmgr_cmd::evtGetValue(evtEntry, args[1]);
     if (name != nullptr)
     {
@@ -537,7 +505,7 @@ s32 flower_effect(spm::evtmgr::EvtEntry * evtEntry, bool firstRun)
       userWork->target.coord.pos.z = npc->position.z;
       userWork->target.coord.pos.z += 50.0;
     }
-    */
+    
     return 2;
 }
 
@@ -667,7 +635,6 @@ s32 npc_change_name(spm::evtmgr::EvtEntry * evtEntry, bool firstRun)
 
 s32 evt_animPoseCharge(EvtEntry *entry, bool firstCall)
 {
-  EvtVar *args = (spm::evtmgr::EvtVar *)entry->pCurData;
   u32 asyncTest = spm::animdrv::animGroupBaseAsync("EFF_batug_tue", 0, 0);
   if (asyncTest == 0)
   {
@@ -1748,6 +1715,7 @@ IF_EQUAL(LW(11), 0)
   RETURN()
 END_IF()
 USER_FUNC(customwin::EvtCWSelectEntry, PTR("techniques"), customwin::CWSELECT_SHOP, PTR("Techniques"), PTR("Select a technique!"), LW(10), LW(11))
+USER_FUNC(customwin::EvtCWSelectSetInstantOpenClose, PTR("techniques"), 1, 0)
 USER_FUNC(customwin::EvtCWSelectSetShopIcon, PTR("techniques"), 1600, FLOAT(0.6f))
 USER_FUNC(customwin::EvtCWSelectSetBGColor, PTR("techniques"), PTR(accessSelectBgCols), 8)
 USER_FUNC(customwin::EvtCWSelectMenuStart, PTR("techniques"), 0, LW(1))
@@ -2197,6 +2165,7 @@ EVT_BEGIN(pixls)
       RETURN()
     END_IF()
     USER_FUNC(customwin::EvtCWSelectEntry, PTR("pixls"), customwin::CWSELECT_SHOP, PTR("Pixls"), PTR("Select a Pixl!"), LW(10), LW(11))
+    USER_FUNC(customwin::EvtCWSelectSetInstantOpenClose, PTR("pixls"), 1, 0)
     USER_FUNC(customwin::EvtCWSelectSetShopIcon, PTR("pixls"), 1600, FLOAT(0.6f))
     USER_FUNC(customwin::EvtCWSelectSetBGColor, PTR("pixls"), PTR(accessSelectBgCols), 8)
     USER_FUNC(customwin::EvtCWSelectMenuStart, PTR("pixls"), 0, LW(0))
@@ -3065,6 +3034,7 @@ EVT_BEGIN(items)
       RETURN()
     END_IF()
     USER_FUNC(customwin::EvtCWSelectEntry, PTR("items"), customwin::CWSELECT_DEFAULT, PTR("Items"), PTR("Pick an item to use!"), LW(10), LW(11))
+    USER_FUNC(customwin::EvtCWSelectSetInstantOpenClose, PTR("items"), 1, 0)
     USER_FUNC(customwin::EvtCWSelectSetBGColor, PTR("items"), PTR(accessSelectBgCols), 8)
     USER_FUNC(customwin::EvtCWSelectMenuStart, PTR("items"), 0, LW(0))
     USER_FUNC(customwin::EvtCWSelectGetSelectionItemId, LW(0), LW(2))
@@ -3539,6 +3509,7 @@ DO(3)
   END_IF()
   ADD(LW(1), 1)
 WHILE()
+USER_FUNC(customwin::EvtCWSelectSetInstantOpenClose, PTR("chars"), 1, 0)
 USER_FUNC(customwin::EvtCWSelectMenuStart, PTR("chars"), 0, LW(0))
 USER_FUNC(customwin::EvtCWSelectGetSelectionItemId, LW(0), LW(2))
 USER_FUNC(customwin::EvtCWSelectReset)

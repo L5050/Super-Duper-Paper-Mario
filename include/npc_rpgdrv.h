@@ -45,25 +45,25 @@ using namespace spm::evtmgr;
 
 namespace mod {
 
-typedef struct
+struct NPC_RPG_Defense
 {
  u8 type;
  u8 defense;
  u16 flags;
  u32 max;
-} NPC_RPG_Defense;
+};
 
-typedef struct
+struct npc_rpg_health_override
 {
   s32 tribeId = -1;
   s32 health = 0;
-} npc_rpg_health_override;
+};
 
-typedef struct
+struct VacuumDef
 {
   u32 type = 0;
   const EvtScriptCode* vacuumScript = nullptr;
-} VacuumDef;
+};
 
 enum BrainwashType
 {
@@ -72,7 +72,7 @@ enum BrainwashType
   TYPE_FLORO = 2
 };
 
-typedef struct
+struct npc_rpg_data
 {
   s32 tribeId;
   NPCTribeAnimDef* animDefs;
@@ -86,7 +86,7 @@ typedef struct
   npc_rpg_health_override healthOverride;
   VacuumDef vacuumDef;
   BrainwashType brainwashType = TYPE_NASTASIA;
-} npc_rpg_data;
+};
 
 extern NPCTribeAnimDef animsKuribo[];
 

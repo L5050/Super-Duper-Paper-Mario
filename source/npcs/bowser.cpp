@@ -8,7 +8,6 @@
 #include "savepatch.h"
 #include "robo_succ.h"
 
-#include <spm/rel/an.h>
 #include <spm/evtmgr.h>
 #include <spm/evt_ac.h>
 #include <spm/evt_msg.h>
@@ -21,6 +20,7 @@
 #include <spm/evt_env.h>
 #include <spm/evt_eff.h>
 #include <spm/evt_snd.h>
+#include <spm/evt_item.h>
 #include <spm/evt_cam.h>
 #include <spm/evt_sub.h>
 #include <spm/evt_npc.h>
@@ -28,23 +28,22 @@
 #include <spm/evt_case.h>
 #include <spm/evt_pouch.h>
 #include <spm/evt_seq.h>
-#include <spm/rel/an2_08.h>
-#include <spm/rel/sp4_13.h>
-#include <spm/wpadmgr.h>
+#include <spm/item_data.h>
 #include <spm/map_data.h>
-#include <spm/seqdrv.h>
-#include <spm/seq_game.h>
-#include <spm/npcdrv.h>
 #include <spm/mario.h>
 #include <spm/mario_pouch.h>
+#include <spm/npcdrv.h>
+#include <spm/seqdrv.h>
+#include <spm/seq_game.h>
 #include <spm/seqdef.h>
+#include <spm/wpadmgr.h>
+#include <spm/rel/an2_08.h>
 #include <wii/os/OSError.h>
-#include <spm/rel/mi4.h>
 #include <patch.h>
-#include <string>
 
 using namespace spm::npcdrv;
 using namespace spm::evt_npc;
+using namespace spm::item_data;
 
 NPCTribeAnimDef animsBrowserFirefoxExtension[] = {
   {0, "S_1"},
@@ -86,6 +85,45 @@ NPCTribeAnimDef animsBrowserFirefoxExtension[] = {
   "<k>\n";
 
 namespace mod {
+
+  s32 check_for_vacuum_item(spm::evtmgr::EvtEntry * evtEntry, bool firstRun)
+  {
+    spm::evtmgr::EvtVar * args = (spm::evtmgr::EvtVar *)evtEntry->pCurData;
+    spm::mario_pouch::MarioPouchWork * pouch = spm::mario_pouch::pouchGetPtr();
+    u16 item = 0;
+    u8 itemIdx;
+    s16 highestHealingValue = 0;
+    
+    for (itemIdx = 0; itemIdx < 10; itemIdx++)
+    {
+      if (pouch->useItem[itemIdx] == 0)
+      {
+        break;
+      }
+    }
+
+    if (itemIdx)
+    {
+      for (u8 i = 0; i < itemIdx; i++)
+      {
+        s16 hp = itemDataTable[pouch->useItem[i]].hpGain;
+        if (hp > highestHealingValue)
+        {
+          item = pouch->useItem[i];
+          highestHealingValue = hp;
+        }
+      }
+      if (highestHealingValue == 0 && pouch->useItem[0] != 0)
+      {
+        item = pouch->useItem[0];
+      }
+    }
+    
+    spm::evtmgr_cmd::evtSetValue(evtEntry, args[0], item);
+    spm::evtmgr_cmd::evtSetValue(evtEntry, args[1], highestHealingValue);
+    return 2;
+  }
+  EVT_DECLARE_USER_FUNC(check_for_vacuum_item, 2)
 
   EVT_BEGIN(browser_safarshit_onspawn)
     USER_FUNC(evt_npc_set_disp_callback, LW(15), PTR(bowserNpcDispCb))
@@ -313,7 +351,7 @@ namespace mod {
 
 EVT_BEGIN(google_chrome_sucks_ass)
   USER_FUNC(evt_npc_get_position, LW(15), LW(5), LW(6), LW(7))
-  USER_FUNC(flower_effect, 4, LW(15))
+  //USER_FUNC(flower_effect, 4, LW(15))
   USER_FUNC(spm::evt_snd::evt_snd_sfxon, PTR("SFX_I_HAPPYFLOWER1"))
   SUB(LW(5), 10)
   SUB(LW(6), 60)
@@ -332,14 +370,21 @@ EVT_BEGIN(google_chrome_sucks_ass)
   USER_FUNC(spawn_robo_eff, PTR("vacuum_goomba"), PTR("b_p_vacuum"))
   USER_FUNC(spm::evt_snd::evt_snd_bgmon, 2, PTR("BGM_EVT_VACUUM"))
   USER_FUNC(spm::evt_mario::evt_mario_set_pose, PTR("E_3"), 0) 
-  WAIT_MSEC(750)
+  WAIT_MSEC(1750)
   USER_FUNC(spm::evt_mario::evt_mario_set_pose, PTR("D_5"), 0) 
+  USER_FUNC(check_for_vacuum_item, LW(1), LW(2))
+  IF_NOT_EQUAL(LW(1), 0)
+    USER_FUNC(spm::evt_pouch::evt_pouch_remove_item, LW(1))
+  END_IF()
   USER_FUNC(spm::evt_eff::evt_eff_softdelete, PTR("b_p_vacuum"))
   INLINE_EVT()
     WAIT_FRM(60)
     USER_FUNC(spm::evt_npc::evt_npc_delete, PTR("vacuum_goomba"))
     USER_FUNC(npc_change_name, PTR("vacuum_goomba"), PTR("deadVacuumGoomba"))
   END_INLINE()
+  IF_EQUAL(LW(1), 0)
+    //bowser stomping and stuff
+  END_IF()
   RETURN()
 EVT_END()
 
