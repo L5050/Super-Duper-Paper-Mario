@@ -11,12 +11,12 @@
 #include <spm/rel/an.h>
 #include <spm/wpadmgr.h>
 #include <spm/fontmgr.h>
-#include <spm/seqdrv.h>
-#include <spm/seq_game.h>
+#include <spm/seq/seqdrv.h>
+#include <spm/seq/seq_game.h>
 #include <spm/npcdrv.h>
-#include <spm/mario.h>
-#include <spm/mario_pouch.h>
-#include <spm/seqdef.h>
+#include <spm/mario/mario.h>
+#include <spm/mario/mario_pouch.h>
+#include <spm/seq/seqdef.h>
 #include <wii/os/OSError.h>
 
 using namespace spm::npcdrv;

@@ -24,35 +24,35 @@
 #include <spm/rel/an.h>
 #include <spm/animdrv.h>
 #include <spm/evtmgr.h>
-#include <spm/evt_ac.h>
-#include <spm/evt_msg.h>
-#include <spm/evt_mario.h>
-#include <spm/evt_pouch.h>
-#include <spm/evt_fade.h>
-#include <spm/evt_mobj.h>
-#include <spm/evt_paper.h>
-#include <spm/evt_img.h>
-#include <spm/evt_env.h>
-#include <spm/evt_eff.h>
-#include <spm/evt_snd.h>
-#include <spm/evt_cam.h>
-#include <spm/evt_sub.h>
-#include <spm/evt_npc.h>
-#include <spm/evt_door.h>
-#include <spm/evt_case.h>
-#include <spm/evt_pouch.h>
-#include <spm/evt_seq.h>
+#include <spm/evt/evt_ac.h>
+#include <spm/evt/evt_msg.h>
+#include <spm/evt/evt_mario.h>
+#include <spm/evt/evt_pouch.h>
+#include <spm/evt/evt_fade.h>
+#include <spm/evt/evt_mobj.h>
+#include <spm/evt/evt_paper.h>
+#include <spm/evt/evt_img.h>
+#include <spm/evt/evt_env.h>
+#include <spm/evt/evt_eff.h>
+#include <spm/evt/evt_snd.h>
+#include <spm/evt/evt_cam.h>
+#include <spm/evt/evt_sub.h>
+#include <spm/evt/evt_npc.h>
+#include <spm/evt/evt_door.h>
+#include <spm/evt/evt_case.h>
+#include <spm/evt/evt_pouch.h>
+#include <spm/evt/evt_seq.h>
 #include <spm/rel/an2_08.h>
 #include <spm/rel/sp4_13.h>
 #include <spm/rel/mi4.h>
 #include <spm/wpadmgr.h>
 #include <spm/fontmgr.h>
-#include <spm/seqdrv.h>
-#include <spm/seq_game.h>
+#include <spm/seq/seqdrv.h>
+#include <spm/seq/seq_game.h>
 #include <spm/npcdrv.h>
-#include <spm/mario.h>
-#include <spm/mario_pouch.h>
-#include <spm/seqdef.h>
+#include <spm/mario/mario.h>
+#include <spm/mario/mario_pouch.h>
+#include <spm/seq/seqdef.h>
 #include <msl/string.h>
 #include <wii/os/OSError.h>
 #include <patch.h>
@@ -316,7 +316,7 @@ s32 mobjChangeAnimPoseName(spm::evtmgr::EvtEntry *evtEntry, bool firstRun)
     spm::evtmgr::EvtVar * args = (spm::evtmgr::EvtVar *)evtEntry->pCurData;
     s32 index = spm::evtmgr_cmd::evtGetValue(evtEntry, args[0]);
     s32 newHealth = spm::evtmgr_cmd::evtGetValue(evtEntry, args[1]);
-    spm::an2_08::rpgdrv_wp->rpgNpcInfo[index].maxHp = newHealth;
+    spm::an2_08::rpgdrvWp->rpgNpcInfo[index].maxHp = newHealth;
     return 2;
   }
 
@@ -328,8 +328,8 @@ s32 mobjChangeAnimPoseName(spm::evtmgr::EvtEntry *evtEntry, bool firstRun)
     if (!IsNpcActive(args[0])) {
       s32 index = args[0];
       //debug only wii::os::OSReport("NPC is inactive, killing NPC\n");
-      spm::an2_08::rpgdrv_wp->rpgNpcInfo[index].maxHp = -1;
-      spm::an2_08::rpgdrv_wp->rpgNpcInfo[index].killXp = 0;
+      spm::an2_08::rpgdrvWp->rpgNpcInfo[index].maxHp = -1;
+      spm::an2_08::rpgdrvWp->rpgNpcInfo[index].killXp = 0;
       spm::evtmgr_cmd::evtSetValue(evtEntry, args[1], 1);
       spm::an2_08::evt_rpg_enemy_take_damage(evtEntry, firstRun);
       spm::evtmgr_cmd::evtSetValue(evtEntry, args[1], -1);
@@ -337,7 +337,7 @@ s32 mobjChangeAnimPoseName(spm::evtmgr::EvtEntry *evtEntry, bool firstRun)
       return 2;
     }
     s32 index = getDataTableIndex(tribeId);
-    spm::an2_08::rpgdrv_wp->rpgNpcInfo[index].flags = 0;
+    spm::an2_08::rpgdrvWp->rpgNpcInfo[index].flags = 0;
     spm::evtmgr_cmd::evtSetValue(evtEntry, args[1], (s32)npcDataTable[index].animDefs);
     spm::evtmgr_cmd::evtSetValue(evtEntry, args[2], (s32)npcTribes[tribeId].animPoseName);
     spm::evtmgr_cmd::evtSetValue(evtEntry, args[3], (s32)npcDataTable[index].onSpawnScript);
@@ -680,9 +680,9 @@ s32 mobjChangeAnimPoseName(spm::evtmgr::EvtEntry *evtEntry, bool firstRun)
 
     s32 index = args[0];
     //wii::os::OSReport("NPC is inside map bounding box, killing NPC\n");
-    spm::an2_08::rpgdrv_wp->rpgNpcInfo[index].maxHp = 0;
-    spm::an2_08::rpgdrv_wp->rpgNpcInfo[index].killXp = 0;
-    spm::an2_08::rpgdrv_wp->rpgNpcInfo[index].flags = 0x8000;
+    spm::an2_08::rpgdrvWp->rpgNpcInfo[index].maxHp = 0;
+    spm::an2_08::rpgdrvWp->rpgNpcInfo[index].killXp = 0;
+    spm::an2_08::rpgdrvWp->rpgNpcInfo[index].flags = 0x8000;
     return 2;
   }
 
@@ -692,7 +692,7 @@ s32 mobjChangeAnimPoseName(spm::evtmgr::EvtEntry *evtEntry, bool firstRun)
 
     s32 index = spm::evtmgr_cmd::evtGetValue(evtEntry, args[0]);
     
-    spm::an2_08::rpgdrv_wp->rpgNpcInfo[index].maxHp = spm::evtmgr_cmd::evtGetValue(evtEntry, args[1]);
+    spm::an2_08::rpgdrvWp->rpgNpcInfo[index].maxHp = spm::evtmgr_cmd::evtGetValue(evtEntry, args[1]);
     return 2;
   }
 
@@ -702,7 +702,7 @@ s32 mobjChangeAnimPoseName(spm::evtmgr::EvtEntry *evtEntry, bool firstRun)
 
     s32 index = spm::evtmgr_cmd::evtGetValue(evtEntry, args[0]);
     
-    spm::an2_08::rpgdrv_wp->rpgNpcInfo[index].attackStrength = spm::evtmgr_cmd::evtGetValue(evtEntry, args[1]);
+    spm::an2_08::rpgdrvWp->rpgNpcInfo[index].attackStrength = spm::evtmgr_cmd::evtGetValue(evtEntry, args[1]);
     return 2;
   }
 

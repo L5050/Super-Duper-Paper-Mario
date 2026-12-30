@@ -7,17 +7,17 @@
 #include "npc_rpgdrv.h"
 
 #include <patch.h>
-#include <spm/evt_mobj.h>
+#include <spm/evt/evt_mobj.h>
 #include <spm/map_data.h>
 #include <spm/evtmgr.h>
 #include <spm/npcdrv.h>
-#include <spm/evt_snd.h>
-#include <spm/evt_mario.h>
-#include <spm/evt_sub.h>
-#include <spm/evt_env.h>
-#include <spm/evt_fade.h>
-#include <spm/evt_fairy.h>
-#include <spm/seqdef.h>
+#include <spm/evt/evt_snd.h>
+#include <spm/evt/evt_mario.h>
+#include <spm/evt/evt_sub.h>
+#include <spm/evt/evt_env.h>
+#include <spm/evt/evt_fade.h>
+#include <spm/evt/evt_fairy.h>
+#include <spm/seq/seqdef.h>
 
 using namespace spm::npcdrv;
 using namespace spm::evt_npc;

@@ -35,8 +35,8 @@ using spm::pausewin::PLUSWIN_BTN_BG;
 using spm::pausewin::PLUSWIN_BTN_HELP;
 using spm::pausewin::PLUSWIN_BTN_STATS;
 using spm::pausewin::PLUSWIN_STATE_CHAPTERS;
-using spm::pausewin::pausewin_pluswinWp;
-using spm::pausewin::pausewin_wp;
+using spm::pausewin::pluswinWp;
+using spm::pausewin::pausewinWp;
 using spm::pausewin::pausewinEntry;
 using spm::pausewin::pausewinMoveTo;
 using spm::pausewin::pausewinAppear;
@@ -53,11 +53,11 @@ using msl::stdio::sprintf;
 #define PAUSETEX_BADGES_ALL PAUSETEX_CHAPTER_1_BTN
 #define PAUSETEX_BADGES_EQUIPPED PAUSETEX_CHAPTER_2_BTN
 
-#define MAIN_ENTRY(idx) (pausewin_wp->entries + pausewin_pluswinWp->entryIds[(idx)])
-#define MAIN_ENTRY_ID(idx) (pausewin_pluswinWp->entryIds[(idx)])
-#define BADGE_ENTRY(idx) (pausewin_wp->entries + pausewin_pluswinWp->submenuEntryIds[(idx)])
-#define BADGE_ENTRY_ID(idx) (pausewin_pluswinWp->submenuEntryIds[(idx)])
-#define CUR_BTN (pausewin_pluswinWp->submenuSelectedButton)
+#define MAIN_ENTRY(idx) (pausewinWp->entries + pluswinWp->entryIds[(idx)])
+#define MAIN_ENTRY_ID(idx) (pluswinWp->entryIds[(idx)])
+#define BADGE_ENTRY(idx) (pausewinWp->entries + pluswinWp->submenuEntryIds[(idx)])
+#define BADGE_ENTRY_ID(idx) (pluswinWp->submenuEntryIds[(idx)])
+#define CUR_BTN (pluswinWp->submenuSelectedButton)
 
 #define BADGE_LINE_HEIGHT 33.0f
 #define BADGE_PAGE_SIZE 8
@@ -224,8 +224,8 @@ static void moveToBadge()
 
     // Move cursor
     f32 lineY = 155.0f - (33.0f * work.option);
-    pausewin_pluswinWp->cursorMoveDest.x = -120.0f;
-    pausewin_pluswinWp->cursorMoveDest.y = lineY - 20.0f;
+    pluswinWp->cursorMoveDest.x = -120.0f;
+    pluswinWp->cursorMoveDest.y = lineY - 20.0f;
 
     // Update help message
     setHelpMessage(pouchGetBadgeDef(getSelectedBadgeSlot())->descMsg);
@@ -247,8 +247,8 @@ static void selectButton(s32 idx)
 
     // Move cursor and enable highlighting
     BADGE_ENTRY(CUR_BTN)->flags |= PAUSE_FLAG_HIGHLIGHT;
-    pausewin_pluswinWp->cursorMoveDest.x = BADGE_ENTRY(CUR_BTN)->pos.x - 25.0f;
-    pausewin_pluswinWp->cursorMoveDest.y = BADGE_ENTRY(CUR_BTN)->pos.y - 20.0f;
+    pluswinWp->cursorMoveDest.x = BADGE_ENTRY(CUR_BTN)->pos.x - 25.0f;
+    pluswinWp->cursorMoveDest.y = BADGE_ENTRY(CUR_BTN)->pos.y - 20.0f;
 
     // Update help message
     switch (idx)
@@ -475,7 +475,7 @@ static void menuClose()
 {
     spm::spmario_snd::spsndSFXOn("SFX_SYS_MENU_CANCEL1");
     // Delete submenu elements
-    for (u32 i = 0; i < ARRAY_SIZEOF(pausewin_pluswinWp->submenuEntryIds); i++)
+    for (u32 i = 0; i < ARRAY_SIZEOF(pluswinWp->submenuEntryIds); i++)
     {
         if (BADGE_ENTRY_ID(i) != -1)
             pausewinDelete(BADGE_ENTRY_ID(i));
@@ -493,13 +493,13 @@ static void menuClose()
     badgeBtn->flags |= PAUSE_FLAG_OSCILLATE;
     f32 x = badgeBtn->originalPos.x;
     f32 y = badgeBtn->originalPos.y;
-    pausewin_pluswinWp->cursorMoveDest.x = x - 25.0f;
-    pausewin_pluswinWp->cursorMoveDest.y = y - 30.0f;
+    pluswinWp->cursorMoveDest.x = x - 25.0f;
+    pluswinWp->cursorMoveDest.y = y - 30.0f;
     pausewinMoveTo(MAIN_ENTRY_ID(PLUSWIN_BTN_BADGES), x, y);
 
     // Restore help message
     char str[64];
-    sprintf(str, "menu_help_%03d", pausewin_pluswinWp->selectedButton);
+    sprintf(str, "menu_help_%03d", pluswinWp->selectedButton);
     setHelpMessage(str);
 }
 
@@ -519,7 +519,7 @@ static void menuOpen()
     pausewinDisappear(MAIN_ENTRY_ID(PLUSWIN_BTN_STATS));
 
     // Clear element id array (I think this is left un-initialised?)
-    for (u32 i = 0; i < ARRAY_SIZEOF(pausewin_pluswinWp->submenuEntryIds); i++)
+    for (u32 i = 0; i < ARRAY_SIZEOF(pluswinWp->submenuEntryIds); i++)
         BADGE_ENTRY_ID(i) = -1;
 
     // Create submenu elements
@@ -544,7 +544,7 @@ static void menuOpen()
             BADGE_BTN_BP);
 
     // Select default button
-    pausewin_pluswinWp->submenuSelectedButton = -1;
+    pluswinWp->submenuSelectedButton = -1;
     selectButton(BADGE_BTN_ALL);
 
     // Move badge button to corner and stop oscillating
@@ -555,7 +555,7 @@ static void menuOpen()
     MAIN_ENTRY(PLUSWIN_BTN_BADGES)->flags &= ~PAUSE_FLAG_OSCILLATE;
 
     // Init misc values
-    pausewin_pluswinWp->submenuIsFullClose = false;
+    pluswinWp->submenuIsFullClose = false;
     initPage(0, false, 0);
 
     // From key item opening, some of these may be wanted:

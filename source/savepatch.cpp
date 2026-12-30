@@ -8,8 +8,8 @@
 #include <spm/animdrv.h>
 #include <spm/camdrv.h>
 #include <spm/dispdrv.h>
-#include <spm/evt_nand.h>
-#include <spm/evt_msg.h>
+#include <spm/evt/evt_nand.h>
+#include <spm/evt/evt_msg.h>
 #include <spm/evtmgr.h>
 #include <spm/evtmgr_cmd.h>
 #include <spm/fontmgr.h>
@@ -17,19 +17,19 @@
 #include <spm/icondrv.h>
 #include <spm/map_data.h>
 #include <spm/nandmgr.h>
-#include <spm/seq_load.h>
-#include <spm/seq_load_sub.h>
-#include <spm/seqdef.h>
-#include <spm/seqdrv.h>
+#include <spm/seq/seq_load.h>
+#include <spm/seq/seq_load_sub.h>
+#include <spm/seq/seqdef.h>
+#include <spm/seq/seqdrv.h>
 #include <spm/spmario.h>
 #include <spm/spmario_snd.h>
-#include <spm/mario_pouch.h>
+#include <spm/mario/mario_pouch.h>
 #include <spm/wpadmgr.h>
 #include <spm/fontmgr.h>
 #include <spm/fadedrv.h>
 #include <spm/memory.h>
-#include <spm/seqdrv.h>
-#include <spm/seq_mapchange.h>
+#include <spm/seq/seqdrv.h>
+#include <spm/seq/seq_mapchange.h>
 #include <spm/swdrv.h>
 #include <spm/system.h>
 #include <spm/winmgr.h>
@@ -118,8 +118,8 @@ namespace mod::savepatch {
 
     // pretty much just copying the final block of loadMain
     void loadwin_ctrloff_disp() {
-        seq_load_sub_wp->cursorPos.x = (seq_load_sub_wp->destCursorPos.x - seq_load_sub_wp->cursorPos.x) * 0.25f + seq_load_sub_wp->cursorPos.x;
-        seq_load_sub_wp->cursorPos.y = (seq_load_sub_wp->destCursorPos.y - seq_load_sub_wp->cursorPos.y) * 0.25f + seq_load_sub_wp->cursorPos.y;
+        seq_load_subWp->cursorPos.x = (seq_load_subWp->destCursorPos.x - seq_load_subWp->cursorPos.x) * 0.25f + seq_load_subWp->cursorPos.x;
+        seq_load_subWp->cursorPos.y = (seq_load_subWp->destCursorPos.y - seq_load_subWp->cursorPos.y) * 0.25f + seq_load_subWp->cursorPos.y;
         dispEntry(CAM_ID_3D, 4, 1000.0f, (DispCallback *)windowRenderMain, 0);
         return;
     }
@@ -128,7 +128,7 @@ namespace mod::savepatch {
         if (savepatch_wp->startMoveMode) {
             savepatch_wp->startMoveMode = false;
             // swaps 4 saves files with next/last 4
-            if (seq_load_sub_wp->curSelection == SEQ_LOAD_BTN_PAGE_LEFT) {
+            if (seq_load_subWp->curSelection == SEQ_LOAD_BTN_PAGE_LEFT) {
                 savepatch_wp->page -= 1;
             } else {
                 savepatch_wp->page += 1;
@@ -138,18 +138,18 @@ namespace mod::savepatch {
             } else if (savepatch_wp->page < 0) {
                 savepatch_wp->page = 3;
             }
-            // reloads nandmgr_wp->saves
-            nandmgr_wp->task = NANDMGR_TASK_WRITE_BANNER_LOAD_ALL_SAVES;
-            nandmgr_wp->stage = 0;
-            nandmgr_wp->flag = 1;
-            nandmgr_wp->code = 0;
-            nandmgr_wp->saveId = 0;
+            // reloads nandWp->saves
+            nandWp->task = NANDMGR_TASK_WRITE_BANNER_LOAD_ALL_SAVES;
+            nandWp->stage = 0;
+            nandWp->flag = 1;
+            nandWp->code = 0;
+            nandWp->saveId = 0;
             loadwin_ctrloff_disp();
             return 0;
         } else if (savepatch_wp->moveMode != MOVE_NONE) {
             // this whole move mode mechanic is complete nonsense and I hate the way I did all of this. but it works! hope this smurfs
             f32 xOffset = intplGetValue(INTPL_MODE_QUADRATIC_OUT, 0.0f, MOVE_DEST_LENGTH, savepatch_wp->moveTimer, MOVE_TIME_FRMS);
-            if (nandmgr_wp->task != NANDMGR_TASK_WRITE_BANNER_LOAD_ALL_SAVES || savepatch_wp->moveTimer < MOVE_TIME_PHASE1_FRMS) {
+            if (nandWp->task != NANDMGR_TASK_WRITE_BANNER_LOAD_ALL_SAVES || savepatch_wp->moveTimer < MOVE_TIME_PHASE1_FRMS) {
                 savepatch_wp->moveTimer++;
             }
             if (savepatch_wp->moveTimer > MOVE_TIME_PHASE1_FRMS) {
@@ -193,52 +193,52 @@ namespace mod::savepatch {
 
     void nandInitNew() {
         SaveFile * saves = (SaveFile *)__memAlloc(HEAP_MEM1_UNUSED, sizeof(SaveFile) * 16);
-        msl::string::memcpy(saves, nandmgr_wp->saves, sizeof(SaveFile) * 4);
-        __memFree(HEAP_MAIN, nandmgr_wp->saves);
-        nandmgr_wp->saves = saves;
+        msl::string::memcpy(saves, nandWp->saves, sizeof(SaveFile) * 4);
+        __memFree(HEAP_MAIN, nandWp->saves);
+        nandWp->saves = saves;
         for (s32 i = 4; i < 16; i++)
             nandClearSave(i);
     }
 
     void loadMainCtrlNew() {
-        s32 selection = seq_load_sub_wp->curSelection;
+        s32 selection = seq_load_subWp->curSelection;
         u32 pressed = wpadGetButtonsPressed(0);
         u32 held_rpt = wpadGetButtonsHeldRepeat(0);
         if (flag(pressed, WPAD_BTN_2)) {
             if (selection < 4) { // Selection is savefile
                 SaveFile * saves = nandGetSaveFiles();
-                if (flag(saves[seq_load_sub_wp->curSelection].flags, 0x2)) {
+                if (flag(saves[seq_load_subWp->curSelection].flags, 0x2)) {
                     spsndSFXOn("SFX_SYS_SELECT_NG1");
-                } else if (flag(saves[seq_load_sub_wp->curSelection].flags, 0x1)) {
+                } else if (flag(saves[seq_load_subWp->curSelection].flags, 0x1)) {
                     spsndSFXOn("SFX_SYS_MENU_DESIDE1");
-                    seq_load_sub_wp->state = 200;
+                    seq_load_subWp->state = 200;
                 } else {
                     spsndSFXOn("SFX_SYS_MENU_DESIDE1");
-                    seq_load_sub_wp->state = 300;
+                    seq_load_subWp->state = 300;
                 }
             }
             switch (selection) {
             case SEQ_LOAD_BTN_ERASE:
-                if (flag(seq_load_sub_wp->flags, 0x1)) {
+                if (flag(seq_load_subWp->flags, 0x1)) {
                     spsndSFXOn("SFX_SYS_SELECT_NG1");
                 } else {
                     spsndSFXOn("SFX_SYS_MENU_DESIDE1");
-                    seq_load_sub_wp->state = 1000;
-                    seq_load_sub_wp->curSelection = SEQ_LOAD_BTN_SAVEFILE_1;
+                    seq_load_subWp->state = 1000;
+                    seq_load_subWp->curSelection = SEQ_LOAD_BTN_SAVEFILE_1;
                 }
                 break;
             case SEQ_LOAD_BTN_COPY:
-                if (flag(seq_load_sub_wp->flags, 0x2)) {
+                if (flag(seq_load_subWp->flags, 0x2)) {
                     spsndSFXOn("SFX_SYS_SELECT_NG1");
                 } else {
                     spsndSFXOn("SFX_SYS_MENU_DESIDE1");
-                    seq_load_sub_wp->state = 2000;
-                    seq_load_sub_wp->curSelection = SEQ_LOAD_BTN_SAVEFILE_1;
+                    seq_load_subWp->state = 2000;
+                    seq_load_subWp->curSelection = SEQ_LOAD_BTN_SAVEFILE_1;
                 }
                 break;
             case SEQ_LOAD_BTN_BACK:
                 spsndSFXOn("SFX_SYS_MENU_DESIDE1");
-                seq_load_sub_wp->state = 100;
+                seq_load_subWp->state = 100;
                 break;
             case SEQ_LOAD_BTN_PAGE_LEFT:
                 spsndSFXOn("SFX_SYS_MENU_NEXT1");
@@ -253,24 +253,24 @@ namespace mod::savepatch {
             }
         } else if (flag(pressed, WPAD_BTN_1)) {
             spsndSFXOn("SFX_SYS_MENU_CANCEL1");
-            seq_load_sub_wp->state = 100;
+            seq_load_subWp->state = 100;
         } else {
             if (flag(held_rpt, WPAD_BTN_UP)) { // H-LEFT
-                seq_load_sub_wp->curSelection = buttonDefs[seq_load_sub_wp->curSelection].nextSelLeft;
+                seq_load_subWp->curSelection = buttonDefs[seq_load_subWp->curSelection].nextSelLeft;
             } else if (flag(held_rpt, WPAD_BTN_DOWN)) { // H-RIGHT
-                seq_load_sub_wp->curSelection = buttonDefs[seq_load_sub_wp->curSelection].nextSelRight;
+                seq_load_subWp->curSelection = buttonDefs[seq_load_subWp->curSelection].nextSelRight;
             } else if (flag(held_rpt, WPAD_BTN_RIGHT)) { // H-UP
-                seq_load_sub_wp->curSelection = buttonDefs[seq_load_sub_wp->curSelection].nextSelUp;
+                seq_load_subWp->curSelection = buttonDefs[seq_load_subWp->curSelection].nextSelUp;
             } else if (flag(held_rpt, WPAD_BTN_LEFT)) { // H-DOWN
-                seq_load_sub_wp->curSelection = buttonDefs[seq_load_sub_wp->curSelection].nextSelDown;
+                seq_load_subWp->curSelection = buttonDefs[seq_load_subWp->curSelection].nextSelDown;
             }
-            seq_load_sub_wp->destCursorPos = buttonDefs[seq_load_sub_wp->curSelection].cursorPos;
-            if (selection != seq_load_sub_wp->curSelection) { // If selection changed this frame
+            seq_load_subWp->destCursorPos = buttonDefs[seq_load_subWp->curSelection].cursorPos;
+            if (selection != seq_load_subWp->curSelection) { // If selection changed this frame
                 spsndSFXOn("SFX_SYS_MENU_CURSOR_MOVE1");
-                seq_load_sub_wp->prevSelection = selection;
-                seq_load_sub_wp->colorIntplProgress = 0;
-                seq_load_sub_wp->lastBgGradientTop = seq_load_sub_wp->bgGradientTop;
-                seq_load_sub_wp->lastBgGradientBottom = seq_load_sub_wp->bgGradientBottom;
+                seq_load_subWp->prevSelection = selection;
+                seq_load_subWp->colorIntplProgress = 0;
+                seq_load_subWp->lastBgGradientTop = seq_load_subWp->bgGradientTop;
+                seq_load_subWp->lastBgGradientBottom = seq_load_subWp->bgGradientBottom;
             }
         }
         return;
@@ -279,8 +279,8 @@ namespace mod::savepatch {
     void write_file_num_to_menu(Mtx34 mtx, s32 n) {
         char buf[16];
         s32 page = savepatch_wp->page;
-        if (nandmgr_wp->task == NANDMGR_TASK_WRITE_BANNER_LOAD_ALL_SAVES) { // If loading new files, this display is ahead of prepared files, so resync
-            if (seq_load_sub_wp->curSelection == SEQ_LOAD_BTN_PAGE_LEFT) {
+        if (nandWp->task == NANDMGR_TASK_WRITE_BANNER_LOAD_ALL_SAVES) { // If loading new files, this display is ahead of prepared files, so resync
+            if (seq_load_subWp->curSelection == SEQ_LOAD_BTN_PAGE_LEFT) {
                 page += 1;
             } else {
                 page -= 1;
@@ -303,24 +303,24 @@ namespace mod::savepatch {
     }
 
     void write_file_num_to_load_msg(EvtEntry * evt) {
-        evt->lw[0] = (seq_load_sub_wp->curSelection + 1 + (savepatch_wp->page * 4));
+        evt->lw[0] = (seq_load_subWp->curSelection + 1 + (savepatch_wp->page * 4));
         return;
     }
 
     void write_file_num_to_erase_msg(EvtEntry * evt) {
-        evt->lw[0] = seq_load_sub_wp->curSelection;
-        evt->lw[13] = (seq_load_sub_wp->curSelection + 1 + (savepatch_wp->page * 4));
+        evt->lw[0] = seq_load_subWp->curSelection;
+        evt->lw[13] = (seq_load_subWp->curSelection + 1 + (savepatch_wp->page * 4));
         return;
     }
 
     SaveFile * write_file_num_to_copy_msg(EvtEntry * evt) {
-        evt->lw[13] = (seq_load_sub_wp->saveCopyFrom + 1 + (savepatch_wp->page * 4));
-        evt->lw[14] = (seq_load_sub_wp->saveCopyTo + 1 + (savepatch_wp->page * 4));
+        evt->lw[13] = (seq_load_subWp->saveCopyFrom + 1 + (savepatch_wp->page * 4));
+        evt->lw[14] = (seq_load_subWp->saveCopyTo + 1 + (savepatch_wp->page * 4));
         return nandGetSaveFiles();
     }
 
     SeqLoadButtonDef * getBtn() {
-        return &buttonDefs[seq_load_sub_wp->curSelection];
+        return &buttonDefs[seq_load_subWp->curSelection];
     }
 
     void move_mtx(Mtx34 mtx, f32 x, f32 y, f32 z) {

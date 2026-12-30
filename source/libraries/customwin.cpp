@@ -8,15 +8,15 @@
 #include <msl/stdio.h>
 #include <msl/string.h>
 #include <spm/camdrv.h>
-#include <spm/evt_msg.h>
+#include <spm/evt/evt_msg.h>
 #include <spm/evtmgr.h>
 #include <spm/evtmgr_cmd.h>
 #include <spm/fontmgr.h>
 #include <spm/gxsub.h>
-#include <spm/item_data.h>
-#include <spm/mario.h>
-#include <spm/mario_motion.h>
-#include <spm/mario_pouch.h>
+#include <spm/item/item_data.h>
+#include <spm/mario/mario.h>
+#include <spm/mario/mario_motion.h>
+#include <spm/mario/mario_pouch.h>
 #include <spm/memory.h>
 #include <spm/msgdrv.h>
 #include <spm/pausewin.h>
@@ -703,11 +703,11 @@ namespace mod::customwin {
             // Prepare the WinmgrSelect entry
             menu = winmgr::winMgrSelectEntry((s32)&CWSelectGetActiveEntry()->itemTable, 0, 1);
             if (CWSelectGetActiveEntry()->type == CWSELECT_INFOGRAPHIC) {
-                winmgr::winmgr_wp->entries[menu->entryIds[0]].desc = &CWSelectWindowDescs_Info[0];
-                winmgr::winmgr_wp->entries[menu->entryIds[1]].desc = &CWSelectWindowDescs_Info[1];
+                winmgr::winMgrWp->entries[menu->entryIds[0]].desc = &CWSelectWindowDescs_Info[0];
+                winmgr::winMgrWp->entries[menu->entryIds[1]].desc = &CWSelectWindowDescs_Info[1];
             } else {
-                winmgr::winmgr_wp->entries[menu->entryIds[0]].desc = &CWSelectWindowDescs[0];
-                winmgr::winmgr_wp->entries[menu->entryIds[1]].desc = &CWSelectWindowDescs[1];
+                winmgr::winMgrWp->entries[menu->entryIds[0]].desc = &CWSelectWindowDescs[0];
+                winmgr::winMgrWp->entries[menu->entryIds[1]].desc = &CWSelectWindowDescs[1];
             }
             // CWDEBUG_OSREPORT_FMT("CustomWin::EvtCWSelectMenuStart: WinmgrSelect entry is @ %p\n", menu);
             evtEntry->tempU[0] = (u32)menu;
@@ -735,7 +735,7 @@ namespace mod::customwin {
             mario->dispFlags |= MARIO_DISP_FLAG_LOCK_POSE;
 
             if (CWSelectGetActiveEntry()->instantOpen) {
-                winEnt = &winmgr::winmgr_wp->entries[menu->entryIds[0]];
+                winEnt = &winmgr::winMgrWp->entries[menu->entryIds[0]];
                 winEnt->rgba.a = 255;
                 winEnt->scalarScale = 1.0f;
                 pausewin->state = 12;        // STATE_NEUTRAL
@@ -744,7 +744,7 @@ namespace mod::customwin {
             }
         }
         menu = (winmgr::WinmgrSelect *)evtEntry->tempU[0];
-        winEnt = &winmgr::winmgr_wp->entries[menu->entryIds[0]];
+        winEnt = &winmgr::winMgrWp->entries[menu->entryIds[0]];
         pausewin = pausewin::pausewinGetEntry(menu->pausewinId);
         cam = camdrv::camGetPtr(mario->camId);
         pos.x += (f32)(msl::math::cos(cam->targetAngle * 57.29578) * 50.0);
@@ -916,7 +916,7 @@ namespace mod::customwin {
 
     void CWDebug_GetMainHeapFreeSpace(bool alloc) {
         if (CUSTOMWIN_DEBUG) {
-            wii::mem::MEMEXPHeap * exph = (wii::mem::MEMEXPHeap *)memory::memory_wp->heapHandle[0];
+            wii::mem::MEMEXPHeap * exph = (wii::mem::MEMEXPHeap *)memory::memWp->heapHandle[0];
             u32 size = (u32)exph->end - (u32)exph->start;
             u32 rem = 0;
             for (wii::mem::MEMAllocation * p = exph->firstFree; p; p = p->next)
@@ -1197,10 +1197,10 @@ namespace mod::customwin {
         if (textX < 0.0)
             textX = -textX;
         textX += win->pos.x;
-        winmgr::winmgr_wp->entries[select->entryIds[1]].pos.x = win->pos.x;
-        winmgr::winmgr_wp->entries[select->entryIds[1]].pos.y = win->desc->pos.y + (s32)(((u32)outlines * 30) / 2);
-        winmgr::winmgr_wp->entries[select->entryIds[1]].scale.x = win->scale.x;
-        winmgr::winmgr_wp->entries[select->entryIds[1]].scale.y = win->desc->scale.y + ((u32)outlines * 30);
+        winmgr::winMgrWp->entries[select->entryIds[1]].pos.x = win->pos.x;
+        winmgr::winMgrWp->entries[select->entryIds[1]].pos.y = win->desc->pos.y + (s32)(((u32)outlines * 30) / 2);
+        winmgr::winMgrWp->entries[select->entryIds[1]].scale.x = win->scale.x;
+        winmgr::winMgrWp->entries[select->entryIds[1]].scale.y = win->desc->scale.y + ((u32)outlines * 30);
         if (win->rgba.r == 0 && win->rgba.g == 0 && win->rgba.b == 0 && win->rgba.a == 0)
             return;
         if (pausewin->alpha == 0 && CWSelectGetActiveEntry()->instantClose && pausewin->state == 21)
@@ -1381,7 +1381,7 @@ namespace mod::customwin {
         switch (select->state) {
         case 0:
             for (i = 0; i < select->entryCount; i += 1) {
-                curEnt = &winmgr::winmgr_wp->entries[select->entryIds[i]];
+                curEnt = &winmgr::winMgrWp->entries[select->entryIds[i]];
                 if ((curEnt->flags & 1) != 0) {
                     if (!Entry->instantOpen) {
                         curEnt->seqState = 10;
@@ -1398,7 +1398,7 @@ namespace mod::customwin {
             break;
         case 1:
             ogSelIdx = select->selectedItemIdx;
-            if ((winmgr::winmgr_wp->entries[select->entryIds[0]].flags & 4) != 0)
+            if ((winmgr::winMgrWp->entries[select->entryIds[0]].flags & 4) != 0)
                 return;
             if ((held & WPAD_BTN_LEFT) != 0) // H-DOWN
             {
@@ -1483,7 +1483,7 @@ namespace mod::customwin {
                     spmario_snd::spsndSFXOn(CWSelectGetActiveEntry()->Sfx.closeSfx);
             }
             for (i = 0; i < select->entryCount; i += 1) {
-                curEnt = &winmgr::winmgr_wp->entries[select->entryIds[i]];
+                curEnt = &winmgr::winMgrWp->entries[select->entryIds[i]];
                 if ((curEnt->flags & 1) != 0) {
                     if (!Entry->instantClose) {
                         curEnt->seqState = 20;
@@ -1507,7 +1507,7 @@ namespace mod::customwin {
             select->state += 1;
             break;
         case 3:
-            if ((winmgr::winmgr_wp->entries[select->entryIds[0]].flags & 4) != 0)
+            if ((winmgr::winMgrWp->entries[select->entryIds[0]].flags & 4) != 0)
                 return;
             select->flag4 |= 0x1000;
             select->state += 1;
@@ -1541,7 +1541,7 @@ namespace mod::customwin {
         switch (select->state) {
         case 0:
             for (i = 0; i < select->entryCount; i += 1) {
-                curEnt = &winmgr::winmgr_wp->entries[select->entryIds[i]];
+                curEnt = &winmgr::winMgrWp->entries[select->entryIds[i]];
                 if ((curEnt->flags & 1) != 0) {
                     curEnt->seqState = 10;
                     curEnt->seqProgress = 0;
@@ -1556,7 +1556,7 @@ namespace mod::customwin {
             break;
         case 1:
             ogSelIdx = select->selectedItemIdx;
-            if ((winmgr::winmgr_wp->entries[select->entryIds[0]].flags & 4) != 0)
+            if ((winmgr::winMgrWp->entries[select->entryIds[0]].flags & 4) != 0)
                 return;
             if ((held & WPAD_BTN_LEFT) != 0) // H-DOWN
             {
@@ -1626,7 +1626,7 @@ namespace mod::customwin {
             if ((select->flag4 & 0x2000) != 0)
                 spmario_snd::spsndSFXOn("SFX_SYS_MENU_CLOSE1");
             for (i = 0; i < select->entryCount; i += 1) {
-                curEnt = &winmgr::winmgr_wp->entries[select->entryIds[i]];
+                curEnt = &winmgr::winMgrWp->entries[select->entryIds[i]];
                 if ((curEnt->flags & 1) != 0) {
                     curEnt->seqState = 20;
                     curEnt->seqProgress = 0;
@@ -1636,7 +1636,7 @@ namespace mod::customwin {
             select->state += 1;
             break;
         case 3:
-            if ((winmgr::winmgr_wp->entries[select->entryIds[0]].flags & 4) != 0)
+            if ((winmgr::winMgrWp->entries[select->entryIds[0]].flags & 4) != 0)
                 return;
             select->flag4 |= 0x1000;
             select->state += 1;

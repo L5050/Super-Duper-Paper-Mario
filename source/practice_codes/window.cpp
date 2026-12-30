@@ -6,14 +6,15 @@
 #include <spm/homebuttondrv.h>
 #include <spm/msgdrv.h>
 #include <spm/windowdrv.h>
-#include <wii/gx.h>
 #include <msl/math.h>
 #include <wii/mtx.h>
-#include <ogc/gx.h>
+#include <wii/gx.h>
 
 #include "mod_ui_base/colours.h"
 #include "mod_ui_base/window.h"
 #include "patch.h"
+
+using namespace wii::gx;
 
 namespace mod {
 
@@ -79,7 +80,7 @@ void Window::drawString(const char * str, f32 x, f32 y, const wii::gx::GXColor *
 	spm::fontmgr::FontDrawScale(scale);
 
     _colour.a = 0xff; // Alpha doesn't work here, so override it to max
-    spm::fontmgr::FontDrawColor(&_colour);
+    spm::fontmgr::FontDrawColor(_colour);
     
     if (edge)
         spm::fontmgr::FontDrawEdge();
@@ -117,7 +118,7 @@ void Window::drawMessage(const char * str, s32 x, s32 y, const wii::gx::GXColor 
 	spm::fontmgr::FontDrawScale(scale);
 
     _colour.a = 0xff; // Alpha doesn't work here, so override it to max
-    spm::fontmgr::FontDrawColor(&_colour);
+    spm::fontmgr::FontDrawColor(_colour);
     
     if (edge)
         spm::fontmgr::FontDrawEdge();
@@ -163,7 +164,7 @@ void Window::setupGX(s32 zMode)
     wii::gx::GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0); // set alpha test to always pass
     wii::gx::GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_OR); // write output directly to EFB
     wii::gx::GXSetZMode(true, zMode, true); // always pass z test
-    wii::gx::GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, &colours::white); // disable fog
+    wii::gx::GXSetFog(GX_FOG_NONE, colours::white, 0.0f, 0.0f, 0.0f, 0.0f); // disable fog
 
     // Set verex input format
     wii::gx::GXClearVtxDesc(); // reset vertex properties
@@ -408,7 +409,7 @@ void Window::windowDisp(s32 camId, void * param)
         Window * temp = w->mNext;
 
         // Call custom display function if window is on this camera and HBM condition met
-        if ((!(spm::homebuttondrv::homebuttondrv_wp->flags & HOMEBUTTON_FLAG_OPEN) || w->mDrawOverHbm)
+        if ((!(spm::homebuttondrv::homebuttonWp->flags & HOMEBUTTON_FLAG_OPEN) || w->mDrawOverHbm)
             && w->mCamera == camId)
             w->disp();
 

@@ -8,9 +8,9 @@
 #include <patch.h>
 #include <spm/mapdrv.h>
 #include <spm/evtmgr.h>
-#include <spm/seqdrv.h>
-#include <spm/seq_game.h>
-#include <spm/mario.h>
+#include <spm/seq/seqdrv.h>
+#include <spm/seq/seq_game.h>
+#include <spm/mario/mario.h>
 #include <wii/os/OSError.h>
 
 

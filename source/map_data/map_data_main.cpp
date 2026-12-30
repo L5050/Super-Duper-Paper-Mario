@@ -10,10 +10,10 @@
 #include "npc_rpgdrv.h"
 
 #include <patch.h>
-#include <spm/evt_mobj.h>
+#include <spm/evt/evt_mobj.h>
 #include <spm/map_data.h>
 #include <spm/evtmgr.h>
-#include <spm/seqdef.h>
+#include <spm/seq/seqdef.h>
 
 
 namespace mod {

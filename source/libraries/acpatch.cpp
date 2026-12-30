@@ -14,14 +14,14 @@ namespace mod::acpatch {
     using namespace spm::memory;
     using namespace msl::string;
 
-    AcDef * acDefs = nullptr;
+    AcDef * newAcDefs = nullptr;
 
     AcDef * acpatchGetDefDirect(AcEntry * entry) {
-        return &acDefs[entry->type];
+        return &newAcDefs[entry->type];
     }
 
     void acpatchAssignCallbacks(AcEntry * entry) {
-        AcDef * def = &acDefs[entry->type];
+        AcDef * def = &newAcDefs[entry->type];
         entry->initFunc = def->initFunc;
         entry->mainFunc = def->mainFunc;
         entry->deleteFunc = def->deleteFunc;
@@ -33,7 +33,7 @@ namespace mod::acpatch {
 
     void acpatchInit() {
         /*
-            Patch calls to acDefs
+            Patch calls to newAcDefs
         */
         // 0x8003F388 -> 0x8003F47C
         writeWord(acEntry, 0xF4, MR(3, 31));
@@ -49,11 +49,11 @@ namespace mod::acpatch {
         writeWord(acMain, 0x2A0, MR(3, 16));
         writeBranchLink(acMain, 0x2A4, acpatchGetDefDirect);
         /*
-            Reallocate acDefs to a larger block
+            Reallocate newAcDefs to a larger block
         */
-        acDefs = (AcDef *)__memAlloc(HEAP_MAIN, (u32)(sizeof(AcDef) * ACPATCH_DEF_MAX));
-        memcpy(&acDefs[0], &acdrv_acDefs[0], (u32)(sizeof(AcDef) * 19));
-        wii::os::OSReport("ACPATCH Init - acDefs @ %p\n", acDefs);
+        newAcDefs = (AcDef *)__memAlloc(HEAP_MAIN, (u32)(sizeof(AcDef) * ACPATCH_DEF_MAX));
+        memcpy(&newAcDefs[0], &acDefs[0], (u32)(sizeof(AcDef) * 19));
+        wii::os::OSReport("ACPATCH Init - newAcDefs @ %p\n", newAcDefs);
         return;
     }
 }

@@ -2,22 +2,22 @@
 #include <spm/camdrv.h>
 #include <spm/casedrv.h>
 #include <spm/dispdrv.h>
-#include <spm/evt_door.h>
+#include <spm/evt/evt_door.h>
 #include <spm/evtmgr_cmd.h>
 #include <spm/fontmgr.h>
 #include <spm/hitdrv.h>
-#include <spm/item_data.h>
-#include <spm/mario.h>
+#include <spm/item/item_data.h>
+#include <spm/mario/mario.h>
 #include <spm/msgdrv.h>
 #include <spm/npcdrv.h>
-#include <spm/seqdrv.h>
+#include <spm/seq/seqdrv.h>
 #include <spm/system.h>
 #include <spm/rel/wa1_02.h>
 #include <spm/rel/an2_08.h>
 #include <wii/mtx.h>
 #include <msl/stdio.h>
 #include <msl/string.h>
-#include <ogc/gx.h>
+#include <wii/gx.h>
 
 #include "mod_ui_base/colours.h"
 #include "mod_ui_base/menuwindow.h"
@@ -248,7 +248,7 @@ void enemyDisp()
     for (s32 i = 0; i < 3; i++)
     {
         // Check NPC is not dead
-        if ((spm::an2_08::rpgdrv_wp->rpgNpcInfo[i].flags & 0x8000) == 0)
+        if ((spm::an2_08::rpgdrvWp->rpgNpcInfo[i].flags & 0x8000) == 0)
         {
             switch (i) {
               case 0:
@@ -285,25 +285,25 @@ void enemyDisp()
             s32 tribe = getRpgTribeID(i);
             
             spm::mario_pouch::MarioPouchWork *pouchPtr = spm::mario_pouch::pouchGetPtr();
-            if (pouchPtr->attack >= spm::an2_08::rpgdrv_wp->rpgNpcInfo[i].maxHp) {
+            if (pouchPtr->attack >= spm::an2_08::rpgdrvWp->rpgNpcInfo[i].maxHp) {
               // Draw yellow hp bar
-              float overlayWidth = INNER_WIDTH * ((float)spm::an2_08::rpgdrv_wp->rpgNpcInfo[i].maxHp / (float)spm::npcdrv::npcTribes[tribe].maxHp);
+              float overlayWidth = INNER_WIDTH * ((float)spm::an2_08::rpgdrvWp->rpgNpcInfo[i].maxHp / (float)spm::npcdrv::npcTribes[tribe].maxHp);
               if (overlayWidth > 0.0f)
                   Window::drawBoxGX(&colours::yellow, pos.x, pos.y, overlayWidth, INNER_HEIGHT);
 
               // Draw hp
               char str[16];
-              msl::stdio::sprintf(str, "%d", spm::an2_08::rpgdrv_wp->rpgNpcInfo[i].maxHp);
+              msl::stdio::sprintf(str, "%d", spm::an2_08::rpgdrvWp->rpgNpcInfo[i].maxHp);
               Window::drawString(str, pos.x + 50.0f, pos.y, &colours::yellow, 1.0f, true);
             } else {
             // Draw white hp bar
-            float overlayWidth = INNER_WIDTH * ((float)spm::an2_08::rpgdrv_wp->rpgNpcInfo[i].maxHp / (float)spm::npcdrv::npcTribes[tribe].maxHp);
+            float overlayWidth = INNER_WIDTH * ((float)spm::an2_08::rpgdrvWp->rpgNpcInfo[i].maxHp / (float)spm::npcdrv::npcTribes[tribe].maxHp);
             if (overlayWidth > 0.0f)
                 Window::drawBoxGX(&colours::white, pos.x, pos.y, overlayWidth, INNER_HEIGHT);
 
             // Draw hp
             char str[16];
-            msl::stdio::sprintf(str, "%d", spm::an2_08::rpgdrv_wp->rpgNpcInfo[i].maxHp);
+            msl::stdio::sprintf(str, "%d", spm::an2_08::rpgdrvWp->rpgNpcInfo[i].maxHp);
             Window::drawString(str, pos.x + 50.0f, pos.y, &colours::white, 1.0f, true);
             }
             NPC_RPG_Defense * defense = getNpcDefense(tribe);

@@ -9,17 +9,17 @@
 #include <patch.h>
 #include <spm/rel/an.h>
 #include <spm/acdrv.h>
-#include <spm/evt_ac.h>
+#include <spm/evt/evt_ac.h>
 #include <spm/evtmgr.h>
 #include <spm/wpadmgr.h>
 #include <spm/fontmgr.h>
-#include <spm/seqdrv.h>
-#include <spm/seq_game.h>
+#include <spm/seq/seqdrv.h>
+#include <spm/seq/seq_game.h>
 #include <spm/npcdrv.h>
-#include <spm/mario.h>
+#include <spm/mario/mario.h>
 #include <spm/icondrv.h>
-#include <spm/mario_pouch.h>
-#include <spm/seqdef.h>
+#include <spm/mario/mario_pouch.h>
+#include <spm/seq/seqdef.h>
 #include <wii/os/OSError.h>
 
 using namespace spm::npcdrv;

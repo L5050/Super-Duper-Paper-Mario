@@ -9,18 +9,18 @@
 #include <msl/math.h>
 #include <spm/rel/an.h>
 #include <spm/acdrv.h>
-#include <spm/evt_ac.h>
+#include <spm/evt/evt_ac.h>
 #include <spm/evtmgr.h>
 #include <spm/wpadmgr.h>
 #include <spm/fontmgr.h>
-#include <spm/seqdrv.h>
+#include <spm/seq/seqdrv.h>
 #include <spm/camdrv.h>
 #include <spm/dispdrv.h>
 #include <spm/npcdrv.h>
-#include <spm/mario.h>
-#include <spm/mario_pouch.h>
+#include <spm/mario/mario.h>
+#include <spm/mario/mario_pouch.h>
 #include <spm/memory.h>
-#include <spm/seqdef.h>
+#include <spm/seq/seqdef.h>
 #include <spm/spmario.h>
 #include <spm/spmario_snd.h>
 #include <spm/system.h>
@@ -531,7 +531,7 @@ void battle_select(s32 i)
 {
   spm::npcdrv::NPCEntry *npc = nullptr;
     // Check NPC is not dead
-    if ((spm::an2_08::rpgdrv_wp->rpgNpcInfo[i].flags & 0x8000) == 0)
+    if ((spm::an2_08::rpgdrvWp->rpgNpcInfo[i].flags & 0x8000) == 0)
     {
       switch (i)
       {
@@ -578,7 +578,7 @@ void battle_select(s32 i)
     bool indexFiller[3];
     for (s32 i = 0; i < 3; i++)
     {
-      if ((spm::an2_08::rpgdrv_wp->rpgNpcInfo[i].flags & 0x8000) == 0)
+      if ((spm::an2_08::rpgdrvWp->rpgNpcInfo[i].flags & 0x8000) == 0)
       {
         indexFiller[i] = true;
       } else {
@@ -619,7 +619,7 @@ void battle_select(s32 i)
       {
         id = 2;
       }
-      if ((spm::an2_08::rpgdrv_wp->rpgNpcInfo[id].flags & 0x8000) != 0)
+      if ((spm::an2_08::rpgdrvWp->rpgNpcInfo[id].flags & 0x8000) != 0)
       {
         do
         {
@@ -628,7 +628,7 @@ void battle_select(s32 i)
           {
             id = 2;
           }
-        } while ((spm::an2_08::rpgdrv_wp->rpgNpcInfo[id].flags & 0x8000) != 0);
+        } while ((spm::an2_08::rpgdrvWp->rpgNpcInfo[id].flags & 0x8000) != 0);
       }
       jumpFrames = 15;
       spm::evtmgr_cmd::evtSetValue(evtEntry, args[2], id);
@@ -642,7 +642,7 @@ void battle_select(s32 i)
       {
         id = 0;
       }
-      if ((spm::an2_08::rpgdrv_wp->rpgNpcInfo[id].flags & 0x8000) != 0)
+      if ((spm::an2_08::rpgdrvWp->rpgNpcInfo[id].flags & 0x8000) != 0)
       {
         do
         {
@@ -651,7 +651,7 @@ void battle_select(s32 i)
           {
             id = 0;
           }
-        } while ((spm::an2_08::rpgdrv_wp->rpgNpcInfo[id].flags & 0x8000) != 0);
+        } while ((spm::an2_08::rpgdrvWp->rpgNpcInfo[id].flags & 0x8000) != 0);
       }
       jumpFrames = 15;
       spm::evtmgr_cmd::evtSetValue(evtEntry, args[2], id);
@@ -837,7 +837,7 @@ s32 ring_display_battle(spm::evtmgr::EvtEntry *evtEntry, bool firstRun)
 
 void ring_menu_main()
 {
-  spm::acdrv::acdrv_acDefs[3].msgName = spm::acdrv::acdrv_acDefs[2].msgName;
+  spm::acdrv::acDefs[3].msgName = spm::acdrv::acDefs[2].msgName;
 }
 
 }

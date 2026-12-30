@@ -7,7 +7,7 @@
 #include <common.h>
 #include <spm/evtmgr_cmd.h>
 #include <spm/nandmgr.h>
-#include <spm/seqdrv.h>
+#include <spm/seq/seqdrv.h>
 #include <spm/system.h>
 #include <msl/string.h>
 #include <msl/stdio.h>

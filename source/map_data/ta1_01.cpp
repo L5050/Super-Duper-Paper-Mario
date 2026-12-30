@@ -8,7 +8,7 @@
 #include "npc_rpgdrv.h"
 
 #include <patch.h>
-#include <spm/evt_mobj.h>
+#include <spm/evt/evt_mobj.h>
 #include <spm/map_data.h>
 #include <spm/evtmgr.h>
 #include <spm/animdrv.h>
@@ -16,21 +16,21 @@
 #include <spm/casedrv.h>
 #include <spm/npcdrv.h>
 #include <spm/spmario.h>
-#include <spm/mario_hit.h>
-#include <spm/mario_motion.h>
-#include <spm/mario_pouch.h>
-#include <spm/evt_snd.h>
-#include <spm/mot_fairy_mario.h>
-#include <spm/evt_cam.h>
-#include <spm/evt_img.h>
-#include <spm/evt_paper.h>
-#include <spm/evt_mario.h>
-#include <spm/evt_sub.h>
-#include <spm/evt_case.h>
-#include <spm/evt_eff.h>
-#include <spm/evt_env.h>
-#include <spm/evt_fade.h>
-#include <spm/evt_fairy.h>
+#include <spm/mario/mario_hit.h>
+#include <spm/mario/mario_motion.h>
+#include <spm/mario/mario_pouch.h>
+#include <spm/evt/evt_snd.h>
+#include <spm/mot/mot_fairy_mario.h>
+#include <spm/evt/evt_cam.h>
+#include <spm/evt/evt_img.h>
+#include <spm/evt/evt_paper.h>
+#include <spm/evt/evt_mario.h>
+#include <spm/evt/evt_sub.h>
+#include <spm/evt/evt_case.h>
+#include <spm/evt/evt_eff.h>
+#include <spm/evt/evt_env.h>
+#include <spm/evt/evt_fade.h>
+#include <spm/evt/evt_fairy.h>
 #include <spm/spmario_snd.h>
 
 using namespace spm::npcdrv;

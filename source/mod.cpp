@@ -27,34 +27,34 @@
 #include <spm/spmario_snd.h>
 #include <spm/spmario.h>
 #include <spm/evtmgr.h>
-#include <spm/mario.h>
+#include <spm/mario/mario.h>
 #include <spm/evtmgr_cmd.h>
 #include <spm/msgdrv.h>
-#include <spm/seq_mapchange.h>
+#include <spm/seq/seq_mapchange.h>
 #include <spm/effdrv.h>
 #include <spm/hitdrv.h>
 #include <spm/eff/eff_nice.h>
 #include <spm/eff/eff_spm_hit.h>
 #include <spm/framedrv.h>
 #include <spm/offscreendrv.h>
-#include <spm/evt_offscreen.h>
-#include <spm/evt_item.h>
+#include <spm/evt/evt_offscreen.h>
+#include <spm/evt/evt_item.h>
 #include <spm/dispdrv.h>
 #include <spm/animdrv.h>
-#include <spm/item_data.h>
+#include <spm/item/item_data.h>
 #include <spm/eff/eff_map_block_del.h>
 #include <spm/npcdrv.h>
 #include <spm/map_data.h>
-#include <spm/evt_mobj.h>
+#include <spm/evt/evt_mobj.h>
 #include <spm/eff/eff_small_star.h>
-#include <spm/mario_hit.h>
-#include <spm/mario_motion.h>
+#include <spm/mario/mario_hit.h>
+#include <spm/mario/mario_motion.h>
 #include <spm/fontmgr.h>
 #include <spm/fairy.h>
-#include <spm/seqdrv.h>
-#include <spm/seqdef.h>
+#include <spm/seq/seqdrv.h>
+#include <spm/seq/seqdef.h>
 #include <spm/system.h>
-#include <spm/item_event_data.h>
+#include <spm/item/item_event_data.h>
 #include <spm/filemgr.h>
 #include <spm/icondrv.h>
 #include <spm/wpadmgr.h>
@@ -192,7 +192,7 @@ extern "C" {
   const char *msgSearchPatch(const char *msgName, spm::evtmgr::EvtEntry *evtEntry)
   {
     //spm::evtmgr::EvtVar *args = (spm::evtmgr::EvtVar *)evtEntry->pCurData;
-    //s32 selectedTechnique = spm::an2_08::rpgdrv_wp->menus[1].selected;
+    //s32 selectedTechnique = spm::an2_08::rpgdrvWp->menus[1].selected;
     //wii::os::OSReport("%d , yahoeo\n", selectedTechnique);
     //mod::rpg_set_technique_index(selectedTechnique);
     return spm::msgdrv::msgSearch(msgName);
@@ -1396,10 +1396,10 @@ bool IsNpcActive(s32 index) {
     (void)firstRun;
     spm::evtmgr::EvtVar *args = (spm::evtmgr::EvtVar *)evtEntry->pCurData;
 
-    s32 attackStrength = spm::an2_08::rpgdrv_wp->rpgNpcInfo[evtEntry->uw[0]].attackStrength;
+    s32 attackStrength = spm::an2_08::rpgdrvWp->rpgNpcInfo[evtEntry->uw[0]].attackStrength;
     if (attackStrength == 0)
       attackStrength = 1;
-    if ((spm::an2_08::rpgdrv_wp->statusEffects & 0x40U) != 0)
+    if ((spm::an2_08::rpgdrvWp->statusEffects & 0x40U) != 0)
     {
       if (0 < attackStrength)
       {
@@ -1410,8 +1410,8 @@ bool IsNpcActive(s32 index) {
         attackStrength = 1;
       }
     }
-    wii::os::OSReport("%x\n", spm::an2_08::rpgdrv_wp->rpgNpcInfo[evtEntry->uw[0]].flags);
-    if ((spm::an2_08::rpgdrv_wp->rpgNpcInfo[evtEntry->uw[0]].flags & 0x3) != 0)
+    wii::os::OSReport("%x\n", spm::an2_08::rpgdrvWp->rpgNpcInfo[evtEntry->uw[0]].flags);
+    if ((spm::an2_08::rpgdrvWp->rpgNpcInfo[evtEntry->uw[0]].flags & 0x3) != 0)
     {
       attackStrength = attackStrength * 2;
     }
@@ -1931,8 +1931,8 @@ void new_C_MTXPerspective(wii::mtx::Mtx44 dest, f32 fovY, f32 aspect, f32 near, 
     spm::evtmgr::EvtVar * args = (spm::evtmgr::EvtVar *)evtEntry->pCurData;
     s32 newStrength = args[0];
     s8 npcIndex = evtEntry->uw[0];
-    s32 strength = spm::an2_08::rpgdrv_wp->rpgNpcInfo[npcIndex].attackStrength;
-    spm::an2_08::rpgdrv_wp->rpgNpcInfo[npcIndex].attackStrength = strength + newStrength;
+    s32 strength = spm::an2_08::rpgdrvWp->rpgNpcInfo[npcIndex].attackStrength;
+    spm::an2_08::rpgdrvWp->rpgNpcInfo[npcIndex].attackStrength = strength + newStrength;
     //spm::evtmgr_cmd::evtSetValue(evtEntry, (spm::evtmgr::EvtVar*)evtEntry->pCurData, 1);
     if (firstRun == false) {}
     return 2;
@@ -1943,12 +1943,12 @@ void new_C_MTXPerspective(wii::mtx::Mtx44 dest, f32 fovY, f32 aspect, f32 near, 
     spm::camdrv::camPtrTbl[5] -> in3d = 1;
     for (int i = 0; i < 3; i++) {
       if (rpgIsActive[i]) {
-        spm::an2_08::rpgdrv_wp->rpgNpcInfo[i].attackStrength = spm::npcdrv::npcTribes[rpgTribeID[i]].attackStrength;
-        spm::an2_08::rpgdrv_wp->rpgNpcInfo[i].maxHp = spm::npcdrv::npcTribes[rpgTribeID[i]].maxHp;
-        spm::an2_08::rpgdrv_wp->rpgNpcInfo[i].killXp = spm::npcdrv::npcTribes[rpgTribeID[i]].killXp;
-        spm::an2_08::rpgdrv_wp->rpgNpcInfo[i].flags = 0;
-        spm::an2_08::rpgdrv_wp->rpgNpcInfo[i].stunTime = 0;
-        spm::an2_08::rpgdrv_wp->rpgNpcInfo[i].killDisappearTimer = 0xff;
+        spm::an2_08::rpgdrvWp->rpgNpcInfo[i].attackStrength = spm::npcdrv::npcTribes[rpgTribeID[i]].attackStrength;
+        spm::an2_08::rpgdrvWp->rpgNpcInfo[i].maxHp = spm::npcdrv::npcTribes[rpgTribeID[i]].maxHp;
+        spm::an2_08::rpgdrvWp->rpgNpcInfo[i].killXp = spm::npcdrv::npcTribes[rpgTribeID[i]].killXp;
+        spm::an2_08::rpgdrvWp->rpgNpcInfo[i].flags = 0;
+        spm::an2_08::rpgdrvWp->rpgNpcInfo[i].stunTime = 0;
+        spm::an2_08::rpgdrvWp->rpgNpcInfo[i].killDisappearTimer = 0xff;
       }
     }
     rpgInProgress = true;
@@ -1956,7 +1956,7 @@ void new_C_MTXPerspective(wii::mtx::Mtx44 dest, f32 fovY, f32 aspect, f32 near, 
       *fp = 5;
       *maxFp = 5;
     }
-    //tplpatch::TextureWork flowerTextures = {116, 0, (wii::tpl::TPLHeader *)spm::icondrv::icondrv_wp->wiconTpl->sp->data, myTplHeader, "./a/n_mg_flower-", false, spm::memory::Heap::HEAP_MAIN};
+    //tplpatch::TextureWork flowerTextures = {116, 0, (wii::tpl::TPLHeader *)spm::icondrv::iconWp->wiconTpl->sp->data, myTplHeader, "./a/n_mg_flower-", false, spm::memory::Heap::HEAP_MAIN};
     //tplpatch::patchTpl(&flowerTextures);
     ip::badgePouchPatch(1700);
     ip::badgePouchInit();
@@ -1967,15 +1967,15 @@ void new_C_MTXPerspective(wii::mtx::Mtx44 dest, f32 fovY, f32 aspect, f32 near, 
 
   s32 rpg_npc_invert_xp(spm::evtmgr::EvtEntry * evtEntry, bool firstRun) {
     spm::evtmgr::EvtVar * args = (spm::evtmgr::EvtVar *)evtEntry->pCurData;
-    spm::an2_08::rpgdrv_wp->rpgNpcInfo[args[0]].killXp *= -1;
-    spm::evtmgr_cmd::evtSetValue(evtEntry, args[1], spm::an2_08::rpgdrv_wp->rpgNpcInfo[args[0]].killXp);
+    spm::an2_08::rpgdrvWp->rpgNpcInfo[args[0]].killXp *= -1;
+    spm::evtmgr_cmd::evtSetValue(evtEntry, args[1], spm::an2_08::rpgdrvWp->rpgNpcInfo[args[0]].killXp);
     return 2;
   }
   
 
   s32 rpg_npc_get_xp(spm::evtmgr::EvtEntry * evtEntry, bool firstRun) {
     spm::evtmgr::EvtVar * args = (spm::evtmgr::EvtVar *)evtEntry->pCurData;
-    spm::evtmgr_cmd::evtSetValue(evtEntry, args[1], spm::an2_08::rpgdrv_wp->rpgNpcInfo[args[0]].killXp);
+    spm::evtmgr_cmd::evtSetValue(evtEntry, args[1], spm::an2_08::rpgdrvWp->rpgNpcInfo[args[0]].killXp);
     return 2;
   }
 
@@ -2110,8 +2110,8 @@ void new_C_MTXPerspective(wii::mtx::Mtx44 dest, f32 fovY, f32 aspect, f32 near, 
     const char * name = (const char *)spm::evtmgr_cmd::evtGetValue(evtEntry, args[0]);
     spm::npcdrv::NPCEntry * npc = spm::npcdrv::npcNameToPtr(name);
     wii::os::OSReport("%s thename\n", npc->name);
-    wii::os::OSReport("%p\n", &spm::item_event_data::item_event_data_wp->wp->ItemNpcRef[0]);
-    spm::item_event_data::item_event_data_wp->wp->ItemNpcRef[0].npcId = npc->id;
+    wii::os::OSReport("%p\n", &spm::item_event_data::itemEventDataWp->wp->ItemNpcRef[0]);
+    spm::item_event_data::itemEventDataWp->wp->ItemNpcRef[0].npcId = npc->id;
     if (firstRun == false) {}
     return 2;
   }
@@ -2119,7 +2119,7 @@ void new_C_MTXPerspective(wii::mtx::Mtx44 dest, f32 fovY, f32 aspect, f32 near, 
   s32 evt_npc_entry_autoname(spm::evtmgr::EvtEntry * evtEntry, bool firstRun) {
     spm::evtmgr::EvtVar *args = (spm::evtmgr::EvtVar *)evtEntry->pCurData;
     char name[32];
-    s32 id = spm::npcdrv::npcdrv_wp->nextTemplateNpcId;
+    s32 id = spm::npcdrv::npcWp->nextTemplateNpcId;
     msl::stdio::sprintf(name,"npc_%08x", id);
     const char * animpose = (const char*)spm::evtmgr_cmd::evtGetValue(evtEntry, args[0]);
     spm::npcdrv::NPCEntry* entry = spm::npcdrv::npcEntry(name, animpose, args[1], 0);
@@ -2388,7 +2388,7 @@ s32 evt_item_entry_autoname(spm::evtmgr::EvtEntry *evtEntry, bool firstRun)
   s32 manage_vacuum(spm::evtmgr::EvtEntry * evtEntry, bool firstRun) {
     for (s32 i = 0; i < 3; i++)
     {
-      if ((spm::an2_08::rpgdrv_wp->rpgNpcInfo[i].flags & 0x8000) == 0) 
+      if ((spm::an2_08::rpgdrvWp->rpgNpcInfo[i].flags & 0x8000) == 0) 
       {
         npc_rpg_data * enemy = get_rpg_enemy(i);
         if (enemy)

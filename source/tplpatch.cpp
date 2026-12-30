@@ -86,7 +86,7 @@ namespace mod::tplpatch {
                                                    if (file != nullptr) {
                                                        file = filemgr::fileAllocf(0, "./%s.tpl", TPLPatchIconTPLName);
                                                        memory::Heap heapId = memory::HEAP_MEM1_UNUSED;
-                                                       u32 heapSize = ((u32)memory::memory_wp->heapEnd[heapId] - (u32)memory::memory_wp->heapStart[heapId]);
+                                                       u32 heapSize = ((u32)memory::memWp->heapEnd[heapId] - (u32)memory::memWp->heapStart[heapId]);
                                                        SPM_ASSERT(heapSize > file->length, "TPLPatch: Insufficient space in MEM1 unused heap.");
                                                        wii::tpl::TPLHeader * tpl = (wii::tpl::TPLHeader *)memory::__memAlloc(heapId, file->length);
                                                        TPLPatchIconTPLHeader = tpl;
@@ -104,8 +104,8 @@ namespace mod::tplpatch {
                                             [](const char * name, s32 iconId) {
                                                 iconPatchVerifyTpl();
                                                 iconEntryReal(name, iconId); // Calls iconEntry first so that the following runs at the end
-                                                icondrv::IconEntry * icon = icondrv::icondrv_wp->entries;
-                                                s32 max = icondrv::icondrv_wp->num;
+                                                icondrv::IconEntry * icon = icondrv::iconWp->entries;
+                                                s32 max = icondrv::iconWp->num;
                                                 do // iconEntry doesn't return an icon entry ptr, so we have to loop through every entry to assign this data :D
                                                 {
                                                     if (icon->iconId >= TPLPATCH_ICON_REDIRECT && icon->iconId == iconId) {

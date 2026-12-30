@@ -8,7 +8,7 @@
 
 #include <patch.h>
 #include <spm/evtmgr.h>
-#include <spm/seq_game.h>
+#include <spm/seq/seq_game.h>
 #include <spm/npcdrv.h>
 
 using namespace spm::npcdrv;

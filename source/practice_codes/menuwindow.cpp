@@ -34,7 +34,7 @@ MenuWindow::MenuWindow()
     // Pause game, hide hud and disable home menu
     spm::pausewin::pausewinPauseGame();
     spm::hud::hudHide();
-    spm::homebuttondrv::homebuttondrv_wp->flags |= HOMEBUTTON_FLAG_FORBIDDEN;
+    spm::homebuttondrv::homebuttonWp->flags |= HOMEBUTTON_FLAG_FORBIDDEN;
 }
 
 MenuWindow::~MenuWindow()
@@ -53,7 +53,7 @@ MenuWindow::~MenuWindow()
 
     // Set game back to original pause state and re-enable home menu
     spm::pausewin::pausewinUnpauseGame();
-    spm::homebuttondrv::homebuttondrv_wp->flags &= ~HOMEBUTTON_FLAG_FORBIDDEN;
+    spm::homebuttondrv::homebuttonWp->flags &= ~HOMEBUTTON_FLAG_FORBIDDEN;
 }
 
 f32 MenuWindow::getCentreAlignX(const char * str, f32 scale)

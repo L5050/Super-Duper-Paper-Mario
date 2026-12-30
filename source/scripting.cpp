@@ -13,49 +13,48 @@
 #include <spm/rel/bos_01.h>
 #include <spm/animdrv.h>
 #include <spm/evtmgr.h>
-#include <spm/evt_ac.h>
-#include <spm/evt_msg.h>
-#include <spm/evt_mario.h>
-#include <spm/evt_pouch.h>
-#include <spm/evt_fade.h>
-#include <spm/evt_map.h>
-#include <spm/evt_paper.h>
-#include <spm/evt_img.h>
-#include <spm/evt_env.h>
-#include <spm/evt_eff.h>
+#include <spm/evt/evt_ac.h>
+#include <spm/evt/evt_msg.h>
+#include <spm/evt/evt_mario.h>
+#include <spm/evt/evt_pouch.h>
+#include <spm/evt/evt_fade.h>
+#include <spm/evt/evt_map.h>
+#include <spm/evt/evt_paper.h>
+#include <spm/evt/evt_img.h>
+#include <spm/evt/evt_env.h>
+#include <spm/evt/evt_eff.h>
 #include <spm/eff/eff_item_exe.h>
 #include <spm/eff/eff_gonbaba_breathe.h>
-#include <spm/evt_fairy.h>
-#include <spm/evt_snd.h>
+#include <spm/evt/evt_fairy.h>
+#include <spm/evt/evt_snd.h>
 #include <spm/spmario.h>
-#include <spm/evt_cam.h>
-#include <spm/evt_sub.h>
-#include <spm/evt_npc.h>
-#include <spm/evt_mobj.h>
-#include <spm/evt_door.h>
-#include <spm/evt_case.h>
-#include <spm/evt_item.h>
-#include <spm/evt_seq.h>
-#include <spm/item_data_ids.h>
+#include <spm/evt/evt_cam.h>
+#include <spm/evt/evt_sub.h>
+#include <spm/evt/evt_npc.h>
+#include <spm/evt/evt_mobj.h>
+#include <spm/evt/evt_door.h>
+#include <spm/evt/evt_case.h>
+#include <spm/evt/evt_item.h>
+#include <spm/evt/evt_seq.h>
 #include <spm/rel/an2_08.h>
 #include <spm/rel/an.h>
 #include <spm/wpadmgr.h>
 #include <spm/msgdrv.h>
 #include <spm/fontmgr.h>
-#include <spm/seqdrv.h>
-#include <spm/seq_game.h>
+#include <spm/seq/seqdrv.h>
+#include <spm/seq/seq_game.h>
 #include <spm/npcdrv.h>
-#include <spm/mario.h>
-#include <spm/mario_pouch.h>
-#include <spm/mario_motion.h>
+#include <spm/mario/mario.h>
+#include <spm/mario/mario_pouch.h>
+#include <spm/mario/mario_motion.h>
 #include <spm/framedrv.h>
-#include <spm/evt_frame.h>
+#include <spm/evt/evt_frame.h>
 #include <spm/offscreendrv.h>
-#include <spm/evt_offscreen.h>
-#include <spm/seqdef.h>
-#include <spm/item_data.h>
-#include <spm/item_data_ids.h>
-#include <spm/item_event_data.h>
+#include <spm/evt/evt_offscreen.h>
+#include <spm/seq/seqdef.h>
+#include <spm/item/item_data.h>
+#include <spm/item/item_data_ids.h>
+#include <spm/item/item_event_data.h>
 #include <wii/os/OSError.h>
 #include <msl/string.h>
 #include <patch.h>
@@ -578,9 +577,9 @@ s32 evt_rpg_add_player_effect(spm::evtmgr::EvtEntry * evtEntry, bool firstRun)
 {
     spm::evtmgr::EvtVar * args = (spm::evtmgr::EvtVar *)evtEntry->pCurData;
     u32 status = spm::evtmgr_cmd::evtGetValue(evtEntry, args[0]);
-    spm::an2_08::rpgdrv_wp->statusEffects = spm::an2_08::rpgdrv_wp->statusEffects | status;
+    spm::an2_08::rpgdrvWp->statusEffects = spm::an2_08::rpgdrvWp->statusEffects | status;
     s32 staintus = spm::evtmgr_cmd::evtGetValue(evtEntry, args[1]);
-    spm::an2_08::rpgdrv_wp->statusEffectsTimer[staintus] = spm::evtmgr_cmd::evtGetValue(evtEntry, args[2]);
+    spm::an2_08::rpgdrvWp->statusEffectsTimer[staintus] = spm::evtmgr_cmd::evtGetValue(evtEntry, args[2]);
     return 2;
 }
 
