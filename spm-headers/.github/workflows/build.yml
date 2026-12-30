@@ -5,9 +5,18 @@ on:
   pull_request:
 
 jobs:
+  check-format:
+    name: Check coding conventions
+    runs-on: ubuntu-latest
+    container: ghcr.io/seekyct/spm-docker:v4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Run clang-format
+        run: ./tools/check_format.sh
   build:
     runs-on: ubuntu-latest
-    container: ghcr.io/seekyct/spm-docker:v3
+    container: ghcr.io/seekyct/spm-docker:v4
     strategy:
       fail-fast: false
       matrix:

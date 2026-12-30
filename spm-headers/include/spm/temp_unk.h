@@ -2,9 +2,9 @@
 
 #include <common.h>
 #include <evt_cmd.h>
-#include <spm/npcdrv.h>
-#include <spm/mario.h>
 #include <spm/effdrv.h>
+#include <spm/mario/mario.h>
+#include <spm/npcdrv.h>
 
 CPP_WRAPPER(spm::temp_unk)
 
@@ -39,10 +39,10 @@ EVT_DECLARE(default_item_use_evt)
 EVT_DECLARE(npc_drop_item_evt)
 EVT_DECLARE(evt_8043bc68)
 
-// template id
+/// template id
 EVT_DECLARE_USER_FUNC(npc_jugemu_toss_spiny, 1)
 
-// tribe id, num
+/// tribe id, num
 EVT_DECLARE_USER_FUNC(lakitu_count_spinies, 2)
 
 DECOMP_STATIC(NPCTribeAnimDef whacka_anim_defs[])
