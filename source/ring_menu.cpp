@@ -52,52 +52,86 @@ static s32 turtabs(s32 num)
 // Idk lmao i dont understand this shit
 // ============================================================
 
-static void iconGlideTo(IconEntry* icon, u32 frames, f32 destX, f32 destY, f32 destZ)
+static void iconGlideTo(spm::icondrv::IconEntry * icon, u32 frames, f32 destX, f32 destY, f32 destZ)
 {
-    if (!icon || frames == 0)
-        return;
-
-    f32 diffX = destX - icon->position.x;
-    if (fabsf(diffX) > 0.0001f)
-        icon->position.x += diffX / (f32)frames;
+  f32 absV = fabs(destX - icon->position.x);
+  if (absV != 0.0)
+  {
+    if (destX > icon->position.x)
+    {
+      icon->position.x += (absV / frames);
+    }
     else
-        icon->position.x = destX;
-
-    f32 diffY = destY - icon->position.y;
-    if (fabsf(diffY) > 0.0001f)
-        icon->position.y += diffY / (f32)frames;
+    {
+      icon->position.x -= (absV / frames);
+    }
+  }
+  absV = fabs(destY - icon->position.y);
+  if (absV != 0.0)
+  {
+    if (destY > icon->position.y)
+    {
+      icon->position.y += (absV / frames);
+    }
     else
-        icon->position.y = destY;
-
-    f32 diffZ = destZ - icon->position.z;
-    if (fabsf(diffZ) > 0.0001f)
-        icon->position.z += diffZ / (f32)frames;
+    {
+      icon->position.y -= (absV / frames);
+    }
+  }
+  absV = fabs(destZ - icon->position.z);
+  if (absV != 0.0)
+  {
+    if (destZ > icon->position.z)
+    {
+      icon->position.z += (absV / frames);
+    }
     else
-        icon->position.z = destZ;
+    {
+      icon->position.z -= (absV / frames);
+    }
+  }
+  return;
 }
 
-static void iconRotateTo(IconEntry* icon, u32 frames, f32 destX, f32 destY, f32 destZ)
+static void iconRotateTo(spm::icondrv::IconEntry * icon, u32 frames, f32 destX, f32 destY, f32 destZ)
 {
-    if (!icon || frames == 0)
-        return;
-
-    f32 diffX = destX - icon->rotation.x;
-    if (fabsf(diffX) > 0.0001f)
-        icon->rotation.x += diffX / (f32)frames;
+  f32 absV = fabs(destX - icon->rotation.x);
+  if (absV != 0.0)
+  {
+    if (destX > icon->rotation.x)
+    {
+      icon->rotation.x += (absV / frames);
+    }
     else
-        icon->rotation.x = destX;
-
-    f32 diffY = destY - icon->rotation.y;
-    if (fabsf(diffY) > 0.0001f)
-        icon->rotation.y += diffY / (f32)frames;
+    {
+      icon->rotation.x -= (absV / frames);
+    }
+  }
+  absV = fabs(destY - icon->rotation.y);
+  if (absV != 0.0)
+  {
+    if (destY > icon->rotation.y)
+    {
+      icon->rotation.y += (absV / frames);
+    }
     else
-        icon->rotation.y = destY;
-
-    f32 diffZ = destZ - icon->rotation.z;
-    if (fabsf(diffZ) > 0.0001f)
-        icon->rotation.z += diffZ / (f32)frames;
+    {
+      icon->rotation.y -= (absV / frames);
+    }
+  }
+  absV = fabs(destZ - icon->rotation.z);
+  if (absV != 0.0)
+  {
+    if (destZ > icon->rotation.z)
+    {
+      icon->rotation.z += (absV / frames);
+    }
     else
-        icon->rotation.z = destZ;
+    {
+      icon->rotation.z -= (absV / frames);
+    }
+  }
+  return;
 }
 
 static void iconFadeTo(spm::icondrv::IconEntry * icon, u32 frames, u8 alpha)
@@ -125,7 +159,7 @@ static void iconZoomTo(IconEntry* icon, u32 frames, f32 scale)
 
     f32 diff = scale - icon->scale;
 
-    if (fabsf(diff) > 0.0001f)
+    if (fabsf(diff) > 0.0f)
         icon->scale += diff / (f32)frames;
     else
         icon->scale = scale;
@@ -306,7 +340,7 @@ void ringMenuScrollLeft(RingMenu* menu)
 }
 
 // ============================================================
-// Internal updates
+// Update functions
 // ============================================================
 
 static void ringMenuUpdateRotation(RingMenu* menu)
@@ -370,7 +404,7 @@ static void ringMenuUpdateIcons(RingMenu* menu)
         spm::icondrv::iconDisp(11, icon);
         if (menu->isSelectFree && i == menu->selectedIndex)
         {
-          
+          // Wtf goes here what is wrong with me
         } else {
           iconGlideTo(icon, menu->iconMoveFrames, targetX, targetY, targetZ);
         }

@@ -560,11 +560,11 @@ void deleteFunc(spm::acdrv::AcEntry *entry)
 }
 
 void power_refresh_main(){
-  acpatch::acDefs[21].initFunc = initFunc;
-  acpatch::acDefs[21].mainFunc = mainFunc;
-  acpatch::acDefs[21].dispFunc = dispFunc;
-  acpatch::acDefs[21].deleteFunc = deleteFunc;
-  acpatch::acDefs[21].msgName = nullptr;
+  acpatch::newAcDefs[21].initFunc = initFunc;
+  acpatch::newAcDefs[21].mainFunc = mainFunc;
+  acpatch::newAcDefs[21].dispFunc = dispFunc;
+  acpatch::newAcDefs[21].deleteFunc = deleteFunc;
+  acpatch::newAcDefs[21].msgName = nullptr;
 }
 
 }
