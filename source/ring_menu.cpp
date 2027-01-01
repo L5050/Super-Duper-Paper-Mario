@@ -172,10 +172,10 @@ static void iconZoomTo(IconEntry* icon, u32 frames, f32 scale)
 static f32 ringMenuWrapAngle(f32 angle)
 {
     while (angle < 0.0f)
-        angle += (2.0f * (f32)PI);
+        angle += (2.0f * PI);
 
-    while (angle >= (2.0f * (f32)PI))
-        angle -= (2.0f * (f32)PI);
+    while (angle >= (2.0f * PI))
+        angle -= (2.0f * PI);
 
     return angle;
 }
@@ -184,11 +184,11 @@ static f32 ringMenuAngleDiff(f32 target, f32 current)
 {
     f32 diff = target - current;
 
-    while (diff > (f32)PI)
-        diff -= 2.0f * (f32)PI;
+    while (diff > PI)
+        diff -= 2.0f * PI;
 
-    while (diff < -(f32)PI)
-        diff += 2.0f * (f32)PI;
+    while (diff < -PI)
+        diff += 2.0f * PI;
 
     return diff;
 }
@@ -203,7 +203,7 @@ static f32 ringMenuGetAngleStep(RingMenu* menu)
     if (!menu || menu->iconCount <= 0)
         return 0.0f;
 
-    return (2.0f * (f32)PI) / (f32)menu->iconCount;
+    return (2.0f * PI) / (f32)menu->iconCount;
 }
 
 static f32 ringMenuGetTargetAngleForIndex(RingMenu* menu, s32 index)
@@ -221,7 +221,7 @@ void ringMenuInit(RingMenu* menu, f32 centerX, f32 centerY, f32 centerZ, f32 rad
     if (!menu)
         return;
 
-    msl::string::memset(menu, 0, sizeof(RingMenu));
+    msl::string::memset(menu, 0, sizeof(RingMenu)); 
 
     menu->centerX = centerX;
     menu->centerY = centerY;
@@ -229,20 +229,12 @@ void ringMenuInit(RingMenu* menu, f32 centerX, f32 centerY, f32 centerZ, f32 rad
 
     menu->radiusX = radiusX;
     menu->radiusY = radiusY;
-    menu->depthRadius = 0.0f;
-
-    menu->ringAngle = 0.0f;
-    menu->targetRingAngle = 0.0f;
-    menu->selectedIndex = 0;
-
-    menu->isScrolling = 0;
 
     menu->iconMoveFrames = 4;
     menu->ringRotateFrames = 4;
 
-    menu->frontAngle = (f32)PI * 0.5f;
+    menu->frontAngle = PI * 0.5f;
 
-    menu->frameCounter = 0;
     menu->active = 1;
 }
 
@@ -480,7 +472,19 @@ s32 ring_delete_battle(spm::evtmgr::EvtEntry *evtEntry, bool firstRun)
 
 static void notBowserBattleInit()
 {
-  ringMenuInit(&battle_menu, -115.0f, -30.0f, 0.0f, 34.0f, 34.0f);
+  s8 character = spm::mario::marioGetPtr()->character;
+  f32 centerY = -150.0f;
+  f32 radiusY = 44.0f;
+  if (character == 1)
+  {
+    centerY += 10.0f;
+    radiusY += 15.0f;
+  } else if (character == 3)
+  {
+    centerY += 15.0f;
+    radiusY += 35.0f;
+  }
+  ringMenuInit(&battle_menu, -220.0f, centerY, 0.0f, 54.0f, radiusY);
   ringMenuAddIcon(&battle_menu, iconEntryAutoname(1605)); // Attack
   ringMenuAddIcon(&battle_menu, iconEntryAutoname(1618)); // Special Moves
 
