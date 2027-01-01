@@ -106,8 +106,8 @@ extern "C" {
 
   static void drawFlower(){
     // Flower disp
-    const Vec3 fpVec = {-350.0, -30.0, 0.0};
-    spm::icondrv::iconDispGx(0.7, &fpVec, 4, 1600);
+    const Vec3 fpVec = {-383.0, 100.0, 0.0};
+    spm::icondrv::iconDispGx(0.75, &fpVec, 4, 1600);
     // FP number disp
     wii::gx::GXColor white = {
       255,
@@ -115,7 +115,7 @@ extern "C" {
       255,
       255
     };
-    f32 scale = 1.0;
+    f32 scale = 1.1;
     char buffer [50];
     sprintf(buffer, "%d/%d", *mod::fp, *mod::maxFp);
     const char * msg = buffer;
@@ -126,20 +126,20 @@ extern "C" {
     spm::fontmgr::FontDrawNoiseOff();
     spm::fontmgr::FontDrawRainbowColorOff();
     f32 x = -((spm::fontmgr::FontGetMessageWidth(msg) * scale) / 2);
-    spm::fontmgr::FontDrawString(x+-280, 0.0, msg);
+    spm::fontmgr::FontDrawString(x+-313, 130.0, msg);
     return;
   }
 
   static void drawHP(){
-    const Vec3 fpVec = {-350.0, 20.0, 0.0};
-    spm::icondrv::iconDispGx(0.7, &fpVec, 4, 1601);
+    const Vec3 fpVec = {-383.0, 150.0, 0.0};
+    spm::icondrv::iconDispGx(0.75, &fpVec, 4, 1601);
     wii::gx::GXColor white = {
       255,
       255,
       255,
       255
     };
-    f32 scale = 1.0;
+    f32 scale = 1.1;
     char buffer [50];
     sprintf(buffer, "%d/%d", spm::mario_pouch::pouchGetPtr()->hp, spm::mario_pouch::pouchGetPtr()->maxHp);
     const char * msg = buffer;
@@ -150,7 +150,7 @@ extern "C" {
     spm::fontmgr::FontDrawNoiseOff();
     spm::fontmgr::FontDrawRainbowColorOff();
     f32 x = -((spm::fontmgr::FontGetMessageWidth(msg) * scale) / 2);
-    spm::fontmgr::FontDrawString(x+-280, 50.0, msg);
+    spm::fontmgr::FontDrawString(x+-313, 180.0, msg);
     return;
   }
 

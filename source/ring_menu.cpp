@@ -379,7 +379,8 @@ static void ringMenuUpdateIcons(RingMenu* menu)
         f32 depthT = (sinA + 1.0f) * 0.5f;
         
         f32 targetScale = ringMenuLerp(0.70f, 1.10f, depthT);
-        u8 targetAlpha = (u8)(ringMenuLerp(110.0f, 255.0f, depthT));
+        //u8 targetAlpha = (u8)(ringMenuLerp(110.0f, 255.0f, depthT)); We dont really need this anymore
+        u8 targetAlpha = 255;
 
         // Selected/top icon emphasis
         if (i == menu->selectedIndex)
@@ -473,18 +474,20 @@ s32 ring_delete_battle(spm::evtmgr::EvtEntry *evtEntry, bool firstRun)
 static void notBowserBattleInit()
 {
   s8 character = spm::mario::marioGetPtr()->character;
+  f32 centerX = -220.0f;
   f32 centerY = -150.0f;
-  f32 radiusY = 44.0f;
+  f32 radiusX = 64.0f;
+  f32 radiusY = 54.0f;
   if (character == 1)
   {
     centerY += 10.0f;
-    radiusY += 15.0f;
+    radiusY += 5.0f;
   } else if (character == 3)
   {
     centerY += 15.0f;
-    radiusY += 35.0f;
+    radiusY += 25.0f;
   }
-  ringMenuInit(&battle_menu, -220.0f, centerY, 0.0f, 54.0f, radiusY);
+  ringMenuInit(&battle_menu, centerX, centerY, 0.0f, radiusX, radiusY);
   ringMenuAddIcon(&battle_menu, iconEntryAutoname(1605)); // Attack
   ringMenuAddIcon(&battle_menu, iconEntryAutoname(1618)); // Special Moves
 
@@ -524,7 +527,11 @@ static void notBowserBattleInit()
 
 static void bowserBattleInit()
 {
-  ringMenuInit(&battle_menu, -115.0f, -30.0f, 0.0f, 31.0f, 34.0f);
+  f32 centerX = -205.0f;
+  f32 centerY = -125.0f;
+  f32 radiusX = 92.0f;
+  f32 radiusY = 92.0f;
+  ringMenuInit(&battle_menu, centerX, centerY, 0.0f, radiusX, radiusY);
   ringMenuAddIcon(&battle_menu, iconEntryAutoname(1611)); // Attack
   ringMenuAddIcon(&battle_menu, iconEntryAutoname(1612)); // Vacuum
   
